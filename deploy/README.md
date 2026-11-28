@@ -56,21 +56,47 @@ them in order, and **it is safe to run again** — every step checks whether it 
 done and skips it. If it stops, fix what it says and run it again; it carries on from where
 it got to rather than starting over.
 
+**There is a chicken-and-egg to get past first.** `go-live.sh` lives *in* the repository,
+the repository is **private**, and a private repository cannot be read until its deploy key
+exists. So the key and the clone are done by hand, once — about four commands — and
+`go-live.sh` takes over from there and does everything else.
+
+> Do not try to `curl` the script from `raw.githubusercontent.com`. On a private repository
+> that returns 404, not the file.
+
 ```bash
 ssh root@213.210.37.67
 
-# first run: generates a deploy key, prints it, and stops
-git clone git@github.com:dhadukmanish/Pharma-Bardoli.git /srv/pharma/app 2>/dev/null \
-  || curl -fsSL -o /tmp/go-live.sh \
-     https://raw.githubusercontent.com/dhadukmanish/Pharma-Bardoli/main/deploy/go-live.sh
+# 0. the one unknown - this must come back EMPTY
+ss -tlnp | grep ':4400 '
 
-bash /srv/pharma/app/deploy/go-live.sh      # or: bash /tmp/go-live.sh
+# 1. a deploy key for this app, generated here so the private half never travels
+mkdir -p /root/.ssh && chmod 700 /root/.ssh
+ssh-keygen -t ed25519 -C 'pharma deploy' -f /root/.ssh/pharma_deploy -N ''
+ssh-keyscan -t ed25519 github.com >> /root/.ssh/known_hosts
+cat /root/.ssh/pharma_deploy.pub
 ```
 
-It stops **once**, on purpose, to show you a deploy key to paste into GitHub — that is the
-only part no script can do. Run it again afterwards and it finishes the job.
+Paste that `ssh-ed25519 …` line into **GitHub → Pharma-Bardoli → Settings → Deploy keys →
+Add deploy key**, titled `pharma server`, with **Allow write access OFF** — the server only
+ever reads, and `release.sh` does `git reset --hard origin/main` rather than pushing.
 
-Add `--tls` when you want the certificate as well: `bash …/go-live.sh --tls`.
+```bash
+# 2. clone it
+mkdir -p /srv/pharma
+GIT_SSH_COMMAND='ssh -i /root/.ssh/pharma_deploy -o IdentitiesOnly=yes' \
+  git clone git@github.com:dhadukmanish/Pharma-Bardoli.git /srv/pharma/app
+
+# 3. everything else
+bash /srv/pharma/app/deploy/go-live.sh
+```
+
+`go-live.sh` notices the key and the clone are already there and skips straight to
+provisioning. Add `--tls` when you want the certificate too: `bash …/go-live.sh --tls`.
+
+`GIT_SSH_COMMAND` names the key explicitly instead of adding to `/root/.ssh/config`, which
+already has a `Host github.com` block for the LiveConsole deploy key — a second one would
+either be ignored or hijack LiveConsole's own deploys.
 
 ### What it does that the manual steps do not
 
