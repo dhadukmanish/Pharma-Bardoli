@@ -1,0 +1,21 @@
+{
+  // The SECOND of two builds. See tsconfig.json for why this package is compiled at all.
+  //
+  // Why two: apps/api is CommonJS and `require()`s this package, but Vite/rollup cannot
+  // read the CommonJS output. `export * from './x'` compiles to a runtime
+  // `__exportStar(require("./x"), exports)`, which rollup cannot analyse statically, so the
+  // web build failed with: "initialsOf" is not exported by packages/shared/dist/index.js.
+  //
+  // So: CommonJS for node, ES modules for the bundler, chosen by the `exports` map in
+  // package.json. The ESM output keeps extensionless relative specifiers, which is fine
+  // because only a bundler ever reads it - node always takes the `require` branch.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "outDir": "dist/esm",
+    // Declarations are emitted once, by the CommonJS build, and pointed at from `exports`.
+    "declaration": false,
+    "declarationMap": false
+  }
+}

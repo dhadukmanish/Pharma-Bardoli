@@ -22,3 +22,7 @@ Thumbs.db
 # Local database dumps
 *.sql
 !apps/api/prisma/migrations/**/*.sql
+
+# Build output for the workspace packages. Their `main` points here, so it must exist
+# before anything runs - `npm run dev` and `npm run build` both build them first.
+packages/*/dist/

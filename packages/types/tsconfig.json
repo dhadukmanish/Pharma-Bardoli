@@ -1,8 +1,26 @@
 {
+  // Emits CommonJS into dist/, and that is NOT cosmetic.
+  //
+  // `main` used to point at src/index.ts, so anything that is not a TypeScript-aware dev
+  // tool resolved this package to a .ts file. tsx and Vite cope; `node dist/index.js` in
+  // production does not. On node 24 it got as far as the built-in type stripper and then
+  // died on `export * from './rbac'` - an extensionless specifier, which ESM does not
+  // resolve - as ERR_MODULE_NOT_FOUND, pm2 restarting it forever. On node 20 it would have
+  // failed earlier with "Unknown file extension .ts". Either way the API never listened.
+  //
+  // CommonJS specifically, because apps/api compiles to CommonJS and requires this package.
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node"],
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    // Both needed: apps/api typechecks against dist/index.d.ts once `types` points there.
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "dist/cjs",
+    "rootDir": "src"
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "dist"]
 }

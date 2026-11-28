@@ -11,7 +11,7 @@
     "node": ">=20.18.0"
   },
   "scripts": {
-    "dev": "concurrently -n api,web -c yellow,cyan \"npm:dev:api\" \"npm:dev:web\"",
+    "dev": "npm run build -w packages/types -w packages/shared && concurrently -n api,web -c yellow,cyan \"npm:dev:api\" \"npm:dev:web\"",
     "dev:api": "npm run dev --workspace=apps/api",
     "dev:web": "npm run dev --workspace=apps/web",
     "build": "npm run build --if-present -w packages/types -w packages/shared -w apps/api -w apps/web",
