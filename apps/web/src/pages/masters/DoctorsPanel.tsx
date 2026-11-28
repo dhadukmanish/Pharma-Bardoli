@@ -8,6 +8,7 @@ import { DataTable, type Column } from '../../components/DataTable';
 import { MasterToolbar } from '../../components/MasterToolbar';
 import { ConfirmDialog, Modal } from '../../components/Modal';
 import { FormAlert, SelectField, TextField } from '../../components/FormField';
+import { ExportButton } from '../../components/ExportButton';
 
 type SalespersonOption = Pick<Salesperson, 'id' | 'name' | 'zone'>;
 
@@ -170,23 +171,27 @@ export const DoctorsPanel = () => {
           addLabel="Add doctor"
           onAdd={mayCreate ? openAdd : undefined}
           extra={
-            // An MR already sees only their own, so the filter would be a dropdown with
-            // one option in it.
-            maySeeSalespersons && spOptions.length > 1 ? (
-              <select
-                className="select select-sm w-full sm:w-48"
-                value={filterSp}
-                onChange={(e) => setFilterSp(e.target.value)}
-                aria-label="Filter by salesperson"
-              >
-                <option value="">All salespersons</option>
-                {spOptions.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            ) : null
+            <>
+              <ExportButton path="/exports/doctors" label="Export" permission="doctors:export" />
+
+              {/* An MR already sees only their own, so the filter would be a dropdown
+                  with one option in it. */}
+              {maySeeSalespersons && spOptions.length > 1 && (
+                <select
+                  className="select select-sm w-full sm:w-48"
+                  value={filterSp}
+                  onChange={(e) => setFilterSp(e.target.value)}
+                  aria-label="Filter by salesperson"
+                >
+                  <option value="">All salespersons</option>
+                  {spOptions.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </>
           }
         />
         <DataTable

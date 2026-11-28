@@ -171,23 +171,44 @@ const upsertAdmin = async (organizationId: string) => {
   const password = process.env.SEED_ADMIN_PASSWORD ?? '';
   const fullName = (process.env.SEED_ADMIN_NAME ?? 'Agency Admin').trim();
 
+  /**
+   * Is there anybody who can administer this installation already? Checked FIRST, and
+   * before the password is looked at, because `release.sh` runs this seed on every
+   * release and the deploy README tells the client to blank SEED_ADMIN_PASSWORD once they
+   * have signed in and changed it. Demanding a password here would make every future
+   * release fail at this step, which is exactly the sort of thing that only shows up on
+   * the first update after go-live.
+   */
+  const existingSuper = await prisma.user.findFirst({
+    where: { organizationId, isSuperAdmin: true, isActive: true, deletedAt: null },
+    select: { id: true, email: true },
+  });
+  if (existingSuper) {
+    done(`${existingSuper.email} already administers this installation - nothing to do`);
+    done('SEED_ADMIN_PASSWORD is not needed and is ignored from here on');
+    return existingSuper;
+  }
+
+  if (email) {
+    const existing = await prisma.user.findUnique({ where: { email } });
+    if (existing) {
+      // Never rewrite a live account's password from a file on disk. Someone has signed
+      // in and changed it since, and a re-seed is not a password reset.
+      done(`${email} already exists - password untouched`);
+      return existing;
+    }
+  }
+
+  // Only now, when an account genuinely has to be created, does a password matter.
   if (!email || !password) {
     throw new Error(
-      'SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD must be set in apps/api/.env before seeding.',
+      'There is no administrator yet, so SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD must be set in apps/api/.env for this first seed.',
     );
   }
   if (password === 'replace-me-before-seeding' || password.length < 10) {
     throw new Error(
       'SEED_ADMIN_PASSWORD is a placeholder or too short. Put a real password of at least 10 characters in apps/api/.env.',
     );
-  }
-
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) {
-    // Never rewrite a live account's password from a file on disk. Someone has signed in
-    // and changed it since, and a re-seed is not a password reset.
-    done(`${email} already exists - password untouched`);
-    return existing;
   }
 
   const superAdminRole = await prisma.role.findUnique({

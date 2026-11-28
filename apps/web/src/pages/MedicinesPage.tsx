@@ -8,6 +8,7 @@ import { DataTable, type Column } from '../components/DataTable';
 import { MasterToolbar } from '../components/MasterToolbar';
 import { ConfirmDialog, Modal } from '../components/Modal';
 import { FormAlert, TextField } from '../components/FormField';
+import { ExportButton } from '../components/ExportButton';
 
 const EMPTY = { name: '', pcs: '', mrp: '', netRate: '', hsnCode: '' };
 
@@ -162,6 +163,7 @@ export const MedicinesPage = () => {
           searchPlaceholder="Search medicine or packing…"
           addLabel="Add medicine"
           onAdd={mayCreate ? openAdd : undefined}
+          extra={<ExportButton path="/exports/medicines" label="Export" permission="medicines:export" />}
         />
         <DataTable
           columns={columns}

@@ -29,6 +29,7 @@ import { ConfirmDialog, Modal } from '../components/Modal';
 import { Combobox } from '../components/Combobox';
 import { FormAlert, TextField } from '../components/FormField';
 import { ProgressBar } from '../components/ProgressBar';
+import { ExportButton } from '../components/ExportButton';
 import { toast } from '../components/Toasts';
 
 interface MedicineOption {
@@ -393,7 +394,9 @@ export const SalesPage = () => {
           onSearch={setSearch}
           searchPlaceholder="Search invoice, doctor, medicine…"
           extra={
-            <select
+            <>
+              <ExportButton path="/exports/sales" label="Export sales" permission="sales:export" />
+              <select
               className="select select-sm w-full sm:w-48"
               value={doctorFilter}
               onChange={(e) => setDoctorFilter(e.target.value)}
@@ -406,6 +409,7 @@ export const SalesPage = () => {
                 </option>
               ))}
             </select>
+            </>
           }
         />
         <DataTable

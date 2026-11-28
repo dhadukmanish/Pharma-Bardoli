@@ -19,6 +19,7 @@ import { dashboardRouter } from './modules/dashboard/dashboard.routes';
 import { publicSettingsRouter, settingsRouter } from './modules/settings/settings.routes';
 import { whatsappRouter } from './modules/whatsapp/whatsapp.routes';
 import { roleRouter, userRouter } from './modules/team/team.routes';
+import { exportRouter } from './modules/exports/exports.routes';
 
 export const createServer = () => {
   const app = express();
@@ -116,6 +117,7 @@ export const createServer = () => {
   secure.use('/whatsapp', whatsappRouter);
   secure.use('/users', userRouter);
   secure.use('/roles', roleRouter);
+  secure.use('/exports', exportRouter);
 
   api.use(secure);
 

@@ -18,6 +18,8 @@ import { MasterToolbar } from '../components/MasterToolbar';
 import { ConfirmDialog, Modal } from '../components/Modal';
 import { FormAlert, SelectField, TextField, TextareaField } from '../components/FormField';
 import { ProgressBar } from '../components/ProgressBar';
+import { NotifyDoctorButton } from '../components/NotifyDoctorButton';
+import { ExportButton } from '../components/ExportButton';
 import { toast } from '../components/Toasts';
 
 interface JoinRow {
@@ -231,6 +233,16 @@ export const DoctorSchemesPage = () => {
       align: 'right',
       render: (r) => (
         <div className="flex justify-end gap-1">
+          {/* Only for a live choice - there is nothing to tell a doctor about a scheme
+              they have been moved off. */}
+          {r.storedStatus === 'ACTIVE' && (
+            <NotifyDoctorButton
+              doctorSchemeId={r.id}
+              doctorName={r.doctorName}
+              isAchieved={r.isAchieved}
+              compact
+            />
+          )}
           {mayUpdate && (
             <button
               type="button"
@@ -283,6 +295,8 @@ export const DoctorSchemesPage = () => {
               : undefined
           }
           extra={
+            <>
+              <ExportButton path="/exports/scheme-progress" label="Export" permission="doctor_schemes:export" />
             <select
               className="select select-sm w-full sm:w-40"
               value={status}
@@ -295,6 +309,7 @@ export const DoctorSchemesPage = () => {
               <option value="CANCELLED">Cancelled</option>
               <option value="ALL">All</option>
             </select>
+            </>
           }
         />
         <DataTable

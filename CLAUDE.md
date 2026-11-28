@@ -507,6 +507,47 @@ first makes it one readable list grouped by module. Module and action names are 
 `RolesPanel.tsx` (`doctor_schemes` → "Dr. Chosen Scheme") — extend those maps when the catalog
 grows. Super Admin shows an explanation rather than "0 permissions", which would look broken.
 
+## Exports and deployment
+
+**CSV, not .xlsx.** Excel opens it, Sheets opens it, it costs no dependency, and what the
+agency does with an export is paste it into a sheet they already have. Two things in
+`lib/csv.ts` that are not optional:
+
+- **The BOM** (`﻿`). Without it Excel on Windows reads the file as the system codepage
+  and every ₹ and Gujarati name is mojibake. Verified `EF BB BF` on every export.
+- **Formula-injection escaping.** A cell starting `=`, `+`, `-` or `@` is *executed* by Excel
+  when the file opens. Tested with a doctor named `=cmd|" /C calc"!A0`: it came out as
+  `"'=cmd|"" /C calc""!A0"` — inert, and a clinic name containing a comma stayed one cell.
+
+The sales export is **one row per line, not per invoice**, with the invoice number repeating —
+a sheet of invoices cannot be pivoted by medicine, which is the first thing anyone wants.
+Every export is scoped exactly like the screen it mirrors, guarded by that module's `:export`
+permission (not one blanket one), and **audited** — the agency's doctor list leaving the
+building is worth a record.
+
+`ExportButton` cannot be a plain `<a href>`: the access token lives in memory and goes in a
+header, which a link cannot carry. It fetches, blobs, and revokes the object URL after.
+
+### deploy/ — mirrors LiveConsole's, which is proven on that box
+
+`provision.sh` (once) · `release.sh` (every release) · `ecosystem.config.cjs` · 
+`nginx-pharma.conf` · `README.md`. **Claude has no SSH to that box and must not be given
+any** — the README is written for the client to follow in their own terminal.
+
+Port **4400**, written in exactly two places that must agree: `APP_PORT` in `provision.sh`
+and the `proxy_pass` lines in the nginx conf. Change one and the panel loads while every
+request 502s.
+
+`provision.sh` leaves `SEED_ADMIN_PASSWORD` **empty** so a password is never sitting in a
+file by default; the README has the client set it, seed, sign in, change it, then blank it
+again.
+
+> **The bug that blanking would have caused, now fixed.** `release.sh` runs the seed on
+> every release, and the seed used to demand `SEED_ADMIN_PASSWORD` unconditionally — so
+> following the README would have made **every future release fail**. It now checks for an
+> existing super admin *first* and only asks for a password when an account genuinely has to
+> be created. Verified by running the seed with the variable blanked.
+
 ## Conventions
 
 - API success envelope `{ success: true, data }`; lists are `data: { items, pagination }`
@@ -572,7 +613,9 @@ grows. Super Admin shows an explanation rather than "0 permissions", which would
    hardcoded piece is gone.**
 9. ✅ Users & Roles: team list, create/edit, deactivate/reactivate, admin password reset,
    lockout clear, salesperson linking, custom roles, and the permission matrix.
-10. WhatsApp triggers, Excel export, `deploy/`, go live
+10. ✅ WhatsApp triggers (preview-then-queue from the register), CSV exports for doctors,
+    sales, scheme progress and medicines, and `deploy/` — provision, release, pm2, nginx and
+    the README the client follows. **Ready to go live; the deploy itself is the client's.**
 
 ## Commands
 
