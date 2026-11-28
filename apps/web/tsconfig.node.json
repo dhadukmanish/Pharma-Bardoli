@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // `composite` requires declaration emit, and tsconfig.base.json switches it off for
+    // everything else - so it has to be turned back on here. Nothing consumes the output;
+    // it only exists so `tsc -b` can check vite.config.ts as its own project.
+    "composite": true,
+    "declaration": true,
+    "types": ["node"],
+    "noEmit": false,
+    "outDir": "node_modules/.tmp"
+  },
+  "include": ["vite.config.ts"]
+}

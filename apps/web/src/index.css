@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+
+@plugin "daisyui" {
+  themes: false;
+  logs: false;
+}
+
+/*
+ * Two custom themes instead of a built-in one, because the client has already signed off
+ * on a look: the teal of the mockup is the agency's colour, and `primary` has to be it.
+ *
+ * Teal is taken from Tailwind's own teal-600, which is what the mockup used. Everything
+ * else is a neutral slate so that `primary` stays the loudest thing on a page - a CRM
+ * where every row is branded is a CRM where nothing stands out.
+ *
+ * `--color-success` is NOT a free choice. The progress meters put it directly beside
+ * `--color-primary` - an in-progress bar next to a target-reached one - so the two have to
+ * be separable, including under colour-blindness. The obvious green failed measurement:
+ * teal #009689 against green #2e9e52 is ΔE 10.8 for normal vision, under the 15 floor, so
+ * "reward unlocked" would have been nearly the same colour as "still going".
+ *
+ * These values were measured, not chosen by eye:
+ *   light  primary #009689  vs  success #18692e   ΔE 16.2 normal · 15.8 deutan · 15.9 tritan
+ *   dark   primary #35b4a7  vs  success #189a30   ΔE 15.5 normal · 14.5 deutan · 10.5 tritan
+ *
+ * Both pass the lightness band, the chroma floor and 3:1 contrast against their own
+ * surface - light and dark are stepped separately, not flipped. Dark mode's band is
+ * tighter (L 0.48-0.70), which is why its green is lighter than light mode's rather than
+ * the same hue darkened. **Re-measure before changing either value.**
+ */
+
+@plugin "daisyui/theme" {
+  name: 'bpa-light';
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(97% 0.003 247);
+  --color-base-300: oklch(93% 0.006 247);
+  --color-base-content: oklch(25% 0.021 252);
+  --color-primary: oklch(60% 0.118 184.7);
+  --color-primary-content: oklch(98% 0.013 184);
+  --color-secondary: oklch(58% 0.14 242);
+  --color-secondary-content: oklch(98% 0.013 242);
+  --color-accent: oklch(65% 0.12 170);
+  --color-accent-content: oklch(98% 0.013 170);
+  --color-neutral: oklch(32% 0.021 252);
+  --color-neutral-content: oklch(97% 0.003 252);
+  --color-info: oklch(62% 0.15 240);
+  --color-info-content: oklch(98% 0.013 240);
+  --color-success: oklch(46% 0.12 148);
+  --color-success-content: oklch(98% 0.013 148);
+  --color-warning: oklch(72% 0.17 65);
+  --color-warning-content: oklch(25% 0.05 65);
+  --color-error: oklch(58% 0.2 25);
+  --color-error-content: oklch(98% 0.013 25);
+
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+
+  --border: 1px;
+
+  --depth: 1;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: 'bpa-dark';
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: oklch(25% 0.016 252);
+  --color-base-200: oklch(22% 0.014 253);
+  --color-base-300: oklch(19% 0.012 254);
+  --color-base-content: oklch(95% 0.008 252);
+  --color-primary: oklch(70% 0.11 184.7);
+  --color-primary-content: oklch(18% 0.03 184);
+  --color-secondary: oklch(68% 0.12 242);
+  --color-secondary-content: oklch(18% 0.03 242);
+  --color-accent: oklch(72% 0.11 170);
+  --color-accent-content: oklch(18% 0.03 170);
+  --color-neutral: oklch(32% 0.021 252);
+  --color-neutral-content: oklch(92% 0.008 252);
+  --color-info: oklch(70% 0.13 240);
+  --color-info-content: oklch(18% 0.03 240);
+  --color-success: oklch(60% 0.18 145);
+  --color-success-content: oklch(98% 0.013 145);
+  --color-warning: oklch(78% 0.15 65);
+  --color-warning-content: oklch(20% 0.04 65);
+  --color-error: oklch(68% 0.17 25);
+  --color-error-content: oklch(18% 0.03 25);
+
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+
+  --border: 1px;
+
+  --depth: 1;
+  --noise: 0;
+}
+
+/*
+ * Inter, because the signed-off mockup is set in it and the client recognises the panel
+ * by it. Loaded in index.html.
+ */
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+}
+
+/*
+ * Rupee columns have to line up down the page. Without tabular figures a column of
+ * amounts is ragged and a wrong total is genuinely harder to spot.
+ */
+@utility numeric {
+  font-variant-numeric: tabular-nums;
+}

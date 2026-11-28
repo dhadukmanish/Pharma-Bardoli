@@ -1,0 +1,13 @@
+{
+  // The seed scripts live in prisma/, which tsconfig.json cannot include because its
+  // rootDir is src/. Without this they are only ever run through tsx, which strips types
+  // without checking them - so a broken seed would be found by a failed seed rather than
+  // by `npm run typecheck`. Checked here, emitted nowhere.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "outDir": null
+  },
+  "include": ["prisma/**/*.ts", "src/**/*.ts"]
+}

@@ -1,0 +1,24 @@
+node_modules/
+dist/
+build/
+.vite/
+
+# Secrets. On the server the real file lives at /etc/pharma/api.env and is symlinked in.
+.env
+.env.*
+!.env.example
+
+# Uploads live outside the repo in production (/var/lib/pharma/uploads); locally they
+# land here and must never be committed.
+apps/api/uploads/
+
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+*.tsbuildinfo
+
+# Local database dumps
+*.sql
+!apps/api/prisma/migrations/**/*.sql

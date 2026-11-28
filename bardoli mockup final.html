@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bardoli Pharma Agency - Doctor Scheme & Sales CRM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC;
+        }
+        /* Custom scrollbar for clean tables */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+        <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-lg bg-teal-600 flex items-center justify-center text-white font-bold shadow-sm">
+                <i class="fa-solid fa-pills text-lg"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-slate-900 text-base leading-tight">Bardoli Pharma</h1>
+                <p class="text-[11px] text-teal-600 font-medium">Scheme & Sales CRM</p>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden transition-opacity"></div>
+
+    <div class="flex min-h-screen">
+        <!-- Fixed Left Sidebar -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col">
+            <!-- Brand Header -->
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-sky-600 flex items-center justify-center text-white shadow-md shadow-teal-600/20">
+                        <i class="fa-solid fa-staff-snake text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-slate-900 text-base tracking-tight">Bardoli Pharma</h1>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-medium text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">
+                            <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Bardoli, GJ
+                        </span>
+                    </div>
+                </div>
+                <button id="close-sidebar-btn" class="lg:hidden text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+                <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Main Menu</p>
+                
+                <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-teal-50 text-teal-700">
+                    <i class="fa-solid fa-chart-pie w-5 text-center"></i>
+                    <span>1. Dashboard</span>
+                </button>
+
+                <button onclick="switchTab('accounts')" data-nav="accounts" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                    <i class="fa-solid fa-address-book w-5 text-center"></i>
+                    <span>2. Account Master</span>
+                </button>
+
+                <button onclick="switchTab('medicines')" data-nav="medicines" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                    <i class="fa-solid fa-capsules w-5 text-center"></i>
+                    <span>3. Medicine Master</span>
+                </button>
+
+                <button onclick="switchTab('schemes')" data-nav="schemes" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                    <i class="fa-solid fa-gift w-5 text-center"></i>
+                    <span>4. Dr. Chosen Scheme</span>
+                </button>
+
+                <button onclick="switchTab('sales')" data-nav="sales" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all">
+                    <i class="fa-solid fa-file-invoice-dollar w-5 text-center"></i>
+                    <span>5. Sales Entry</span>
+                </button>
+            </nav>
+
+            <!-- Quick Action / Agency Info Footer -->
+            <div class="p-4 border-t border-slate-100">
+                <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/60">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-semibold text-slate-700">FY 2026-27 Target</span>
+                        <span class="text-[11px] font-bold text-teal-600">Live Demo</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 leading-relaxed">Add a sale in <strong>Sales Entry</strong> to see Doctor Scheme bars update live.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 lg:ml-64 p-4 sm:p-6 lg:p-8 max-w-full">
+            
+            <!-- Top Context Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 id="page-title" class="text-xl sm:text-2xl font-bold text-slate-900">Scheme & Sales Dashboard</h2>
+                    <p id="page-subtitle" class="text-sm text-slate-500 mt-0.5">Track doctor-wise chosen scheme targets & achieved purchase progress</p>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <button onclick="switchTab('sales')" class="inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-sm transition-all cursor-pointer">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>New Sale Entry</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- MODULE 1: DASHBOARD                        -->
+            <!-- ========================================== -->
+            <section id="view-dashboard" class="view-section fade-in space-y-6">
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Scheme Sales</p>
+                            <h3 id="kpi-total-sales" class="text-2xl font-bold text-slate-900 mt-1.5">₹3,15,000</h3>
+                            <p class="text-xs text-emerald-600 font-medium mt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-arrow-trend-up"></i> Live Cumulative
+                            </p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-indian-rupee-sign"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Enrolled Doctors</p>
+                            <h3 id="kpi-total-doctors" class="text-2xl font-bold text-slate-900 mt-1.5">5</h3>
+                            <p class="text-xs text-slate-500 mt-1">Across 3 Salespersons</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-user-doctor"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Schemes</p>
+                            <h3 id="kpi-active-schemes" class="text-2xl font-bold text-slate-900 mt-1.5">3</h3>
+                            <p class="text-xs text-slate-500 mt-1">Trip & Gold Offers</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-plane-departure"></i>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Targets Achieved</p>
+                            <h3 id="kpi-achieved-count" class="text-2xl font-bold text-emerald-600 mt-1.5">1 / 5</h3>
+                            <p class="text-xs text-slate-500 mt-1">100% Qualified Doctors</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Salesperson-Wise Doctor Scheme Progress Tracker -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Doctor Chosen Scheme Progress (Salesperson-Wise)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Shows each doctor's chosen scheme, target amount & achieved medicine purchase</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <select id="filter-salesperson" onchange="renderDashboard()" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:border-teal-500">
+                                <option value="ALL">All Salespersons</option>
+                            </select>
+                            <select id="filter-scheme" onchange="renderDashboard()" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none focus:border-teal-500">
+                                <option value="ALL">All Schemes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="dashboard-salesperson-groups" class="p-5 space-y-6">
+                        <!-- Dynamically Populated Salesperson-Wise Sections -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- MODULE 2: ACCOUNT MASTER                   -->
+            <!-- (Salesperson Group, Doctor Group, Scheme Master) -->
+            <!-- ========================================== -->
+            <section id="view-accounts" class="view-section hidden fade-in space-y-6">
+                <!-- 3 Master Groups Switcher inside Account Master -->
+                <div class="flex flex-wrap gap-1.5 p-1 bg-slate-200/70 rounded-xl w-fit">
+                    <button id="subtab-salesperson-btn" onclick="switchAccountSubTab('salesperson')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-sky-700 shadow-sm transition-all cursor-pointer">
+                        <i class="fa-solid fa-user-tie mr-1.5"></i> Salesperson Group
+                    </button>
+                    <button id="subtab-doctor-btn" onclick="switchAccountSubTab('doctor')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                        <i class="fa-solid fa-user-doctor mr-1.5"></i> Doctor Group
+                    </button>
+                    <button id="subtab-scheme-btn" onclick="switchAccountSubTab('scheme')" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                        <i class="fa-solid fa-gift mr-1.5"></i> Scheme Master
+                    </button>
+                </div>
+
+                <!-- SALESPERSON GROUP PANEL -->
+                <div id="panel-salesperson-group" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Add Salesperson Form -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm h-fit">
+                        <h3 class="text-base font-bold text-slate-900 mb-1">Add Salesperson (MR)</h3>
+                        <p class="text-xs text-slate-500 mb-4">Create field executive account & route zone</p>
+                        <form onsubmit="handleAddSalesperson(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Salesperson Full Name *</label>
+                                <input type="text" id="sp-name" required placeholder="e.g., Hardik Solanki" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile Number *</label>
+                                <input type="tel" id="sp-mobile" required placeholder="98795 XXXXX" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Assigned Territory / Zone *</label>
+                                <input type="text" id="sp-zone" required placeholder="e.g., Bardoli Town & Baben" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                            </div>
+                            <button type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-semibold text-sm py-2.5 rounded-xl shadow-sm transition-all cursor-pointer mt-2">
+                                <i class="fa-solid fa-plus mr-1"></i> Save Salesperson
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Salesperson Table -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100">
+                            <h3 class="text-base font-bold text-slate-900">Salesperson Group</h3>
+                            <p class="text-xs text-slate-500">Active Medical Representatives & assigned doctor counts</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-4">Salesperson Name</th>
+                                        <th class="py-3.5 px-4">Territory / Zone</th>
+                                        <th class="py-3.5 px-4">Mobile</th>
+                                        <th class="py-3.5 px-4 text-center">Assigned Doctors</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-salespersons-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DOCTOR GROUP PANEL -->
+                <div id="panel-doctor-group" class="hidden grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Add Doctor Form -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm h-fit">
+                        <h3 class="text-base font-bold text-slate-900 mb-1">Add New Doctor</h3>
+                        <p class="text-xs text-slate-500 mb-4">Add doctor account & assign salesperson</p>
+                        <form onsubmit="handleAddDoctor(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Doctor Name *</label>
+                                <input type="text" id="doc-name" required placeholder="e.g., Dr. 6 / Dr. Chirag Patel" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Hospital / Clinic Name *</label>
+                                <input type="text" id="doc-clinic" required placeholder="e.g., Sanjivani Hospital" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Area / Route *</label>
+                                    <input type="text" id="doc-area" required placeholder="e.g., Station Road" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Mobile No. *</label>
+                                    <input type="tel" id="doc-mobile" required placeholder="98250 XXXXX" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Assigned Salesperson *</label>
+                                <select id="doc-salesperson" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-teal-500"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Initial Scheme Choice</label>
+                                <select id="doc-scheme" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-teal-500"></select>
+                            </div>
+                            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm py-2.5 rounded-xl shadow-sm transition-all cursor-pointer mt-2">
+                                <i class="fa-solid fa-plus mr-1"></i> Save Doctor Account
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Doctor List Table -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Doctor Group (Bardoli & Taluka)</h3>
+                                <p class="text-xs text-slate-500">Registered doctors & their assigned MR</p>
+                            </div>
+                            <input type="text" id="search-doctor" oninput="renderAccounts()" placeholder="Search doctor or area..." class="text-xs px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 w-full sm:w-56">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-4">Doctor & Clinic</th>
+                                        <th class="py-3.5 px-4">Area & Mobile</th>
+                                        <th class="py-3.5 px-4">Salesperson</th>
+                                        <th class="py-3.5 px-4">Chosen Scheme</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-doctors-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCHEME MASTER PANEL (INSIDE ACCOUNT MASTER) -->
+                <div id="panel-scheme-group" class="hidden grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Create Scheme Form -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm h-fit">
+                        <h3 class="text-base font-bold text-slate-900 mb-1">Add New Scheme</h3>
+                        <p class="text-xs text-slate-500 mb-4">Define Scheme Name, Target & Details</p>
+                        <form onsubmit="handleAddScheme(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Scheme Name *</label>
+                                <input type="text" id="sch-name" required placeholder="e.g., Scheme 1 - Goa Trip" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Target Amount (₹) *</label>
+                                <input type="number" min="1000" step="500" id="sch-target" required placeholder="e.g., 100000" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Scheme Details *</label>
+                                <textarea id="sch-details" rows="3" required placeholder="e.g., 1 Lakh medicine purchase = Goa trip package" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm py-2.5 rounded-xl shadow-sm transition-all cursor-pointer mt-2">
+                                <i class="fa-solid fa-plus mr-1"></i> Save Scheme
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Scheme Master Table -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100">
+                            <h3 class="text-base font-bold text-slate-900">Scheme Master List</h3>
+                            <p class="text-xs text-slate-500">All configured agency schemes with target & details</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-4">Scheme Name</th>
+                                        <th class="py-3.5 px-4 text-right">Target (₹)</th>
+                                        <th class="py-3.5 px-4">Details</th>
+                                        <th class="py-3.5 px-4 text-center">Joined Drs</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-schemes-master-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- MODULE 3: MEDICINE MASTER                  -->
+            <!-- ========================================== -->
+            <section id="view-medicines" class="view-section hidden fade-in">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Add Medicine Form -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm h-fit">
+                        <h3 class="text-base font-bold text-slate-900 mb-1">Add Medicine Item</h3>
+                        <p class="text-xs text-slate-500 mb-4">Enter packaging PCS, MRP & Doctor Net Rate</p>
+                        <form onsubmit="handleAddMedicine(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Medicine Name *</label>
+                                <input type="text" id="med-name" required placeholder="e.g., Augmentin 625 Duo" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">PCS / Packing *</label>
+                                <input type="text" id="med-pcs" required placeholder="e.g., 10x10 Tabs or 100ml Bottle" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">MRP (₹) *</label>
+                                    <input type="number" step="0.01" min="1" id="med-mrp" required placeholder="220.00" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Net Rate (₹) *</label>
+                                    <input type="number" step="0.01" min="1" id="med-net" required placeholder="165.00" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm py-2.5 rounded-xl shadow-sm transition-all cursor-pointer mt-2">
+                                <i class="fa-solid fa-plus mr-1"></i> Add to Medicine List
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Medicine List Table -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Medicine Price Master</h3>
+                                <p class="text-xs text-slate-500">Standard agency net rates applicable for scheme calculation</p>
+                            </div>
+                            <input type="text" id="search-medicine" oninput="renderMedicines()" placeholder="Search medicine name..." class="text-xs px-3.5 py-2 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 w-full sm:w-56">
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-4">Medicine Name</th>
+                                        <th class="py-3.5 px-4">PCS</th>
+                                        <th class="py-3.5 px-4 text-right">MRP (₹)</th>
+                                        <th class="py-3.5 px-4 text-right">Net Rate (₹)</th>
+                                        <th class="py-3.5 px-4 text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-medicines-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- MODULE 4: DR. CHOSEN SCHEME (JOINED)       -->
+            <!-- ========================================== -->
+            <section id="view-schemes" class="view-section hidden fade-in space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Assign / Join Doctor to Chosen Scheme Form -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm h-fit">
+                        <h3 class="text-base font-bold text-slate-900 mb-1">Join Doctor to Scheme</h3>
+                        <p class="text-xs text-slate-500 mb-4">Select which scheme the Doctor has chosen</p>
+                        <form onsubmit="handleJoinDoctorScheme(event)" class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Doctor Name *</label>
+                                <select id="join-doc-select" onchange="onJoinDoctorChange()" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-teal-500"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Chosen Scheme Name *</label>
+                                <select id="join-sch-select" onchange="onJoinSchemePreview()" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-teal-500"></select>
+                            </div>
+                            <div id="join-scheme-info-box" class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200/70 text-xs space-y-1">
+                                <div class="flex items-center justify-between font-bold text-teal-900">
+                                    <span>Scheme Target:</span>
+                                    <span id="join-preview-target">₹1,00,000</span>
+                                </div>
+                                <p id="join-preview-details" class="text-teal-800/90 leading-relaxed">1 Lakh medicine purchase = Goa trip package.</p>
+                            </div>
+                            <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm py-2.5 rounded-xl shadow-sm transition-all cursor-pointer mt-2">
+                                <i class="fa-solid fa-check-double mr-1"></i> Save Doctor Scheme Choice
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Doctor Chosen Scheme Register Table -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100">
+                            <h3 class="text-base font-bold text-slate-900">Doctor Chosen Schemes (Joined Doctors)</h3>
+                            <p class="text-xs text-slate-500">Doctor Name, Chosen Scheme Name, Target & Scheme Details</p>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                        <th class="py-3.5 px-4">Doctor Name</th>
+                                        <th class="py-3.5 px-4">Scheme Name</th>
+                                        <th class="py-3.5 px-4 text-right">Target (₹)</th>
+                                        <th class="py-3.5 px-4">Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="table-dr-chosen-schemes-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- MODULE 5: SALES ENTRY                      -->
+            <!-- ========================================== -->
+            <section id="view-sales" class="view-section hidden fade-in space-y-6">
+                <!-- Billing Entry Form Card -->
+                <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Doctor Medicine Sale Entry</h3>
+                            <p class="text-xs text-slate-500">Select Doctor & Medicine — Net Rate & MRP auto-fill and update Dashboard target live</p>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1 rounded-full w-fit">
+                            <i class="fa-solid fa-bolt"></i> Auto-Updates Scheme Target
+                        </span>
+                    </div>
+
+                    <form onsubmit="handleAddSale(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 items-end">
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Doctor Name *</label>
+                            <select id="sale-doctor" onchange="onSaleDoctorChange()" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-teal-500"></select>
+                            <p id="sale-doctor-scheme-hint" class="text-[11px] text-teal-600 font-medium mt-1 truncate"></p>
+                        </div>
+
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Medicine Name *</label>
+                            <select id="sale-medicine" onchange="onSaleMedicineChange()" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-teal-500"></select>
+                            <p id="sale-medicine-pcs-hint" class="text-[11px] text-slate-400 mt-1"></p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Qty / Boxes *</label>
+                            <input type="number" id="sale-qty" min="1" value="10" oninput="calculateSaleTotal()" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 font-semibold">
+                            <p class="text-[11px] text-transparent mt-1 select-none">.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Net Rate (₹) *</label>
+                            <input type="number" step="0.01" id="sale-net" oninput="calculateSaleTotal()" required class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-teal-500 font-semibold text-teal-700">
+                            <p class="text-[11px] text-transparent mt-1 select-none">.</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">MRP (₹)</label>
+                            <input type="number" step="0.01" id="sale-mrp" readonly class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-100 text-slate-500 cursor-not-allowed">
+                        </div>
+
+                        <div class="lg:col-span-3">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Remark / Bill Note</label>
+                            <input type="text" id="sale-remark" placeholder="e.g., Invoice #104 - Monthly stock order" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500">
+                        </div>
+
+                        <div class="lg:col-span-2 flex items-center justify-between gap-3 bg-slate-900 text-white px-4 py-2.5 rounded-xl">
+                            <div>
+                                <span class="text-[11px] text-slate-400 block">Net Total Amount</span>
+                                <span id="sale-total-display" class="text-lg font-bold text-teal-400">₹0</span>
+                            </div>
+                            <button type="submit" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm px-4 py-2 rounded-lg transition-all cursor-pointer">
+                                Save Sale
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Recent Sales Register Table -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                    <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Recent Sales Ledger</h3>
+                            <p class="text-xs text-slate-500">All recorded doctor medicine invoices</p>
+                        </div>
+                        <span id="sales-count-badge" class="text-xs font-semibold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">0 Invoices</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4">Date & Inv</th>
+                                    <th class="py-3.5 px-4">Doctor Name</th>
+                                    <th class="py-3.5 px-4">Medicine Name</th>
+                                    <th class="py-3.5 px-4 text-center">Qty</th>
+                                    <th class="py-3.5 px-4 text-right">MRP (₹)</th>
+                                    <th class="py-3.5 px-4 text-right">Net Rate (₹)</th>
+                                    <th class="py-3.5 px-4">Remark</th>
+                                    <th class="py-3.5 px-4 text-right">Total (₹)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-sales-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // ==========================================
+        // INITIAL REALISTIC BARDOLI PHARMA DATA
+        // ==========================================
+        let salespersons = [
+            { id: 'sp1', name: 'Chirag Desai', mobile: '98251 44120', zone: 'Bardoli Town & Station Road' },
+            { id: 'sp2', name: 'Mehul Parmar', mobile: '98795 33219', zone: 'Kadod / Madhi Route' },
+            { id: 'sp3', name: 'Nilesh Gamit', mobile: '99090 78112', zone: 'Vyara / Valod Route' }
+        ];
+
+        let schemes = [
+            {
+                id: 'sch1',
+                name: 'Scheme 1 - Goa Trip Offer',
+                target: 100000,
+                details: 'Achieve ₹1,00,000 net medicine purchase & get 3 Nights / 4 Days Goa Deluxe Trip with flight & stay.'
+            },
+            {
+                id: 'sch2',
+                name: 'Scheme 2 - Kashmir Family Tour',
+                target: 150000,
+                details: 'Achieve ₹1,50,000 net medicine purchase & get 5 Nights / 6 Days Kashmir couple package.'
+            },
+            {
+                id: 'sch3',
+                name: 'Scheme 3 - 5g Gold Coin Bonanza',
+                target: 50000,
+                details: 'Achieve ₹50,000 net medicine purchase & receive a 24K 5-Gram Certified Gold Coin.'
+            }
+        ];
+
+        let doctors = [
+            // Salesperson 1 (Chirag Desai) -> Dr. 1 has chosen Scheme 1 (1L target, 50K achieved) + Dr. 2
+            {
+                id: 'doc1',
+                name: 'Dr. 1 (Dr. Rajesh Patel)',
+                clinic: 'Shreeji Multispeciality Hospital',
+                area: 'Station Road, Bardoli',
+                mobile: '98250 11223',
+                salespersonId: 'sp1',
+                schemeId: 'sch1',
+                achieved: 50000 // 50K achieved out of 1L target
+            },
+            {
+                id: 'doc2',
+                name: 'Dr. 2 (Dr. Sneha Joshi)',
+                clinic: 'Matruchhaya Maternity & Surgical',
+                area: 'Sardar Baug, Bardoli',
+                mobile: '98254 88990',
+                salespersonId: 'sp1',
+                schemeId: 'sch1',
+                achieved: 75000
+            },
+            // Salesperson 2 (Mehul Parmar) -> Dr. 3
+            {
+                id: 'doc3',
+                name: 'Dr. 3 (Dr. Amit Shah)',
+                clinic: 'LifeCare Heart & Diabetes Clinic',
+                area: 'Madhi Road, Kadod',
+                mobile: '98790 55441',
+                salespersonId: 'sp2',
+                schemeId: 'sch2',
+                achieved: 45000
+            },
+            // Salesperson 3 (Nilesh Gamit) -> Dr. 4 & Dr. 5
+            {
+                id: 'doc4',
+                name: 'Dr. 4 (Dr. Kiran Chaudhari)',
+                clinic: 'Suryapur Children Hospital',
+                area: 'Valod Main Road',
+                mobile: '99251 66778',
+                salespersonId: 'sp3',
+                schemeId: 'sch1',
+                achieved: 100000
+            },
+            {
+                id: 'doc5',
+                name: 'Dr. 5 (Dr. Pooja Desai)',
+                clinic: 'Arogya Skin & General Clinic',
+                area: 'Vyara Highway',
+                mobile: '98982 34129',
+                salespersonId: 'sp3',
+                schemeId: 'sch3',
+                achieved: 20000
+            }
+        ];
+
+        let medicines = [
+            { id: 'med1', name: 'Augmentin 625 Duo', pcs: '10x10 Tabs', mrp: 223.00, netRate: 170.00 },
+            { id: 'med2', name: 'Pan-D Capsule', pcs: '10x15 Caps', mrp: 210.00, netRate: 155.00 },
+            { id: 'med3', name: 'Azithral 500 Tablet', pcs: '20x5 Tabs', mrp: 132.00, netRate: 98.00 },
+            { id: 'med4', name: 'Telma 40 Tablet', pcs: '10x15 Tabs', mrp: 245.00, netRate: 185.00 },
+            { id: 'med5', name: 'Dolo 650 Tablet', pcs: '15x15 Tabs', mrp: 33.50, netRate: 24.00 },
+            { id: 'med6', name: 'Montair LC Tablet', pcs: '10x15 Tabs', mrp: 218.00, netRate: 162.00 },
+            { id: 'med7', name: 'Cefixime 200 DT', pcs: '10x10 Tabs', mrp: 115.00, netRate: 82.00 }
+        ];
+
+        let sales = [
+            {
+                id: 'INV-1001',
+                date: '24 Nov 2026',
+                doctorId: 'doc1',
+                medicineId: 'med1',
+                qty: 150,
+                mrp: 223.00,
+                netRate: 170.00,
+                remark: 'Scheme 1 initial order',
+                total: 25500
+            },
+            {
+                id: 'INV-1002',
+                date: '25 Nov 2026',
+                doctorId: 'doc1',
+                medicineId: 'med4',
+                qty: 132,
+                mrp: 245.00,
+                netRate: 185.61,
+                remark: 'Monthly cardiac order',
+                total: 24500
+            },
+            {
+                id: 'INV-1003',
+                date: '26 Nov 2026',
+                doctorId: 'doc2',
+                medicineId: 'med2',
+                qty: 200,
+                mrp: 210.00,
+                netRate: 155.00,
+                remark: 'Goa trip scheme fast-track',
+                total: 31000
+            }
+        ];
+
+        // ==========================================
+        // HELPER FORMATTING FUNCTIONS
+        // ==========================================
+        function formatINR(amount) {
+            return '₹' + Number(amount).toLocaleString('en-IN', {
+                maximumFractionDigits: 2,
+                minimumFractionDigits: 0
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-slate-900 text-white border-teal-500' : 'bg-red-600 text-white border-red-400';
+            const icon = type === 'success' ? '<i class="fa-solid fa-circle-check text-teal-400"></i>' : '<i class="fa-solid fa-circle-exclamation"></i>';
+            
+            toast.className = `${bgClass} border-l-4 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium flex items-center gap-2.5 fade-in pointer-events-auto max-w-sm`;
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ==========================================
+        // NAVIGATION & SIDEBAR LOGIC
+        // ==========================================
+        const pageMeta = {
+            dashboard: {
+                title: 'Scheme & Sales Dashboard',
+                subtitle: 'Track doctor-wise chosen scheme targets & achieved purchase progress'
+            },
+            accounts: {
+                title: 'Account Master',
+                subtitle: 'Salesperson Group, Doctor Group & Scheme Master'
+            },
+            medicines: {
+                title: 'Medicine Master',
+                subtitle: 'Configure Medicine Name, PCS packaging, MRP & Net Rate'
+            },
+            schemes: {
+                title: 'Dr. Chosen Scheme',
+                subtitle: 'View & manage which scheme each Doctor joined (Doctor Name, Scheme Name, Target & Details)'
+            },
+            sales: {
+                title: 'Sales Entry & Billing',
+                subtitle: 'Enter Doctor Name, Medicine Name, Net Rate, MRP, Remark & Total'
+            }
+        };
+
+        function switchTab(tabKey) {
+            // Update active nav styling
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.dataset.nav === tabKey) {
+                    btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-teal-50 text-teal-700 shadow-xs';
+                } else {
+                    btn.className = 'nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all';
+                }
+            });
+
+            // Show active section
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`view-${tabKey}`).classList.remove('hidden');
+
+            // Update Header Title
+            document.getElementById('page-title').textContent = pageMeta[tabKey].title;
+            document.getElementById('page-subtitle').textContent = pageMeta[tabKey].subtitle;
+
+            // Close mobile sidebar if open
+            closeMobileSidebar();
+
+            // Refresh module renders
+            if (tabKey === 'dashboard') renderDashboard();
+            if (tabKey === 'accounts') renderAccounts();
+            if (tabKey === 'medicines') renderMedicines();
+            if (tabKey === 'schemes') renderDrChosenSchemes();
+            if (tabKey === 'sales') initSalesForm();
+        }
+
+        // Mobile Sidebar Toggle
+        const sidebar = document.getElementById('sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            sidebar.classList.remove('-translate-x-full');
+            backdrop.classList.remove('hidden');
+        });
+        function closeMobileSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            backdrop.classList.add('hidden');
+        }
+        document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+        backdrop.addEventListener('click', closeMobileSidebar);
+
+        // ==========================================
+        // MODULE 2: ACCOUNT MASTER (SALESPERSON, DOCTOR, SCHEME MASTER)
+        // ==========================================
+        function switchAccountSubTab(type) {
+            const spBtn = document.getElementById('subtab-salesperson-btn');
+            const docBtn = document.getElementById('subtab-doctor-btn');
+            const schBtn = document.getElementById('subtab-scheme-btn');
+
+            const spPanel = document.getElementById('panel-salesperson-group');
+            const docPanel = document.getElementById('panel-doctor-group');
+            const schPanel = document.getElementById('panel-scheme-group');
+
+            [spBtn, docBtn, schBtn].forEach(btn => {
+                btn.className = 'px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+            });
+            [spPanel, docPanel, schPanel].forEach(panel => {
+                panel.classList.add('hidden');
+                panel.classList.remove('grid');
+            });
+
+            if (type === 'salesperson') {
+                spBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-sky-700 shadow-sm transition-all cursor-pointer';
+                spPanel.classList.remove('hidden');
+                spPanel.classList.add('grid');
+            } else if (type === 'doctor') {
+                docBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-teal-700 shadow-sm transition-all cursor-pointer';
+                docPanel.classList.remove('hidden');
+                docPanel.classList.add('grid');
+            } else if (type === 'scheme') {
+                schBtn.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-amber-700 shadow-sm transition-all cursor-pointer';
+                schPanel.classList.remove('hidden');
+                schPanel.classList.add('grid');
+            }
+        }
+
+        function renderAccounts() {
+            // Populate dropdowns inside Add Doctor Form
+            document.getElementById('doc-salesperson').innerHTML = salespersons.map(sp =>
+                `<option value="${sp.id}">${sp.name} (${sp.zone})</option>`
+            ).join('');
+
+            document.getElementById('doc-scheme').innerHTML = schemes.map(s =>
+                `<option value="${s.id}">${s.name} (Target: ${formatINR(s.target)})</option>`
+            ).join('');
+
+            // Render Doctor Table
+            const query = (document.getElementById('search-doctor').value || '').toLowerCase();
+            const filteredDocs = doctors.filter(d =>
+                d.name.toLowerCase().includes(query) ||
+                d.area.toLowerCase().includes(query) ||
+                d.clinic.toLowerCase().includes(query)
+            );
+
+            document.getElementById('table-doctors-body').innerHTML = filteredDocs.map(doc => {
+                const sp = salespersons.find(s => s.id === doc.salespersonId) || { name: '-' };
+                const sch = schemes.find(s => s.id === doc.schemeId) || { name: '-' };
+                return `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-slate-900">${doc.name}</div>
+                        <div class="text-xs text-slate-500">${doc.clinic}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <div class="text-xs font-medium text-slate-700">${doc.area}</div>
+                        <div class="text-xs text-slate-400"><i class="fa-solid fa-phone text-[10px] mr-1"></i>${doc.mobile}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-medium bg-sky-50 text-sky-700 px-2.5 py-1 rounded-lg">
+                            ${sp.name}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">
+                            ${sch.name}
+                        </span>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+
+            // Render Salesperson Table
+            document.getElementById('table-salespersons-body').innerHTML = salespersons.map(sp => {
+                const count = doctors.filter(d => d.salespersonId === sp.id).length;
+                return `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-4 font-semibold text-slate-900">${sp.name}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-600">${sp.zone}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-600">${sp.mobile}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <span class="inline-flex items-center justify-center bg-slate-100 text-slate-800 font-bold text-xs px-2.5 py-1 rounded-full">
+                            ${count} Doctors
+                        </span>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+
+            // Render Scheme Master Table inside Account Master
+            document.getElementById('table-schemes-master-body').innerHTML = schemes.map(sch => {
+                const enrolledCount = doctors.filter(d => d.schemeId === sch.id).length;
+                return `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-4 font-semibold text-slate-900">${sch.name}</td>
+                    <td class="py-3.5 px-4 text-right font-bold text-teal-700">${formatINR(sch.target)}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs">${sch.details}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <span class="text-xs font-bold bg-amber-50 text-amber-800 px-2.5 py-1 rounded-full">${enrolledCount} Drs</span>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function handleAddDoctor(e) {
+            e.preventDefault();
+            const newDoc = {
+                id: 'doc' + Date.now(),
+                name: document.getElementById('doc-name').value.trim(),
+                clinic: document.getElementById('doc-clinic').value.trim(),
+                area: document.getElementById('doc-area').value.trim(),
+                mobile: document.getElementById('doc-mobile').value.trim(),
+                salespersonId: document.getElementById('doc-salesperson').value,
+                schemeId: document.getElementById('doc-scheme').value,
+                achieved: 0
+            };
+            doctors.unshift(newDoc);
+            e.target.reset();
+            renderAccounts();
+            showToast(`${newDoc.name} added to Doctor Group!`);
+        }
+
+        function handleAddSalesperson(e) {
+            e.preventDefault();
+            const newSp = {
+                id: 'sp' + Date.now(),
+                name: document.getElementById('sp-name').value.trim(),
+                mobile: document.getElementById('sp-mobile').value.trim(),
+                zone: document.getElementById('sp-zone').value.trim()
+            };
+            salespersons.push(newSp);
+            e.target.reset();
+            renderAccounts();
+            showToast(`Salesperson ${newSp.name} added!`);
+        }
+
+        function handleAddScheme(e) {
+            e.preventDefault();
+            const newScheme = {
+                id: 'sch' + Date.now(),
+                name: document.getElementById('sch-name').value.trim(),
+                target: parseFloat(document.getElementById('sch-target').value),
+                details: document.getElementById('sch-details').value.trim()
+            };
+            schemes.push(newScheme);
+            e.target.reset();
+            renderAccounts();
+            showToast(`Scheme "${newScheme.name}" added to Scheme Master!`);
+        }
+
+        // ==========================================
+        // MODULE 3: MEDICINE MASTER
+        // ==========================================
+        function renderMedicines() {
+            const query = (document.getElementById('search-medicine').value || '').toLowerCase();
+            const filtered = medicines.filter(m =>
+                m.name.toLowerCase().includes(query) || m.pcs.toLowerCase().includes(query)
+            );
+
+            document.getElementById('table-medicines-body').innerHTML = filtered.map(med => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-4 font-semibold text-slate-900">${med.name}</td>
+                    <td class="py-3.5 px-4">
+                        <span class="text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg">${med.pcs}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-right text-slate-500 font-medium">${formatINR(med.mrp)}</td>
+                    <td class="py-3.5 px-4 text-right font-bold text-teal-700">${formatINR(med.netRate)}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <button onclick="deleteMedicine('${med.id}')" title="Remove Medicine" class="text-slate-400 hover:text-red-600 p-1.5 rounded-lg hover:bg-red-50 transition-colors cursor-pointer">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function handleAddMedicine(e) {
+            e.preventDefault();
+            const newMed = {
+                id: 'med' + Date.now(),
+                name: document.getElementById('med-name').value.trim(),
+                pcs: document.getElementById('med-pcs').value.trim(),
+                mrp: parseFloat(document.getElementById('med-mrp').value),
+                netRate: parseFloat(document.getElementById('med-net').value)
+            };
+            medicines.unshift(newMed);
+            e.target.reset();
+            renderMedicines();
+            showToast(`${newMed.name} added to Medicine Master!`);
+        }
+
+        function deleteMedicine(id) {
+            if (medicines.length <= 1) {
+                showToast('At least one medicine must remain in master.', 'error');
+                return;
+            }
+            medicines = medicines.filter(m => m.id !== id);
+            renderMedicines();
+            showToast('Medicine removed from list.');
+        }
+
+        // ==========================================
+        // MODULE 4: DR. CHOSEN SCHEME (JOINED DOCTORS)
+        // ==========================================
+        function renderDrChosenSchemes() {
+            const docSelect = document.getElementById('join-doc-select');
+            const prevDoc = docSelect.value;
+            docSelect.innerHTML = doctors.map(d =>
+                `<option value="${d.id}">${d.name} (${d.area})</option>`
+            ).join('');
+            if (prevDoc && doctors.some(d => d.id === prevDoc)) {
+                docSelect.value = prevDoc;
+            }
+
+            const schSelect = document.getElementById('join-sch-select');
+            const prevSch = schSelect.value;
+            schSelect.innerHTML = schemes.map(s =>
+                `<option value="${s.id}">${s.name} — Target ${formatINR(s.target)}</option>`
+            ).join('');
+            if (prevSch && schemes.some(s => s.id === prevSch)) {
+                schSelect.value = prevSch;
+            }
+
+            onJoinDoctorChange();
+            onJoinSchemePreview();
+
+            document.getElementById('table-dr-chosen-schemes-body').innerHTML = doctors.map(doc => {
+                const sch = schemes.find(s => s.id === doc.schemeId) || { name: 'Not Chosen', target: 0, details: '-' };
+                return `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-slate-900">${doc.name}</div>
+                        <div class="text-xs text-slate-400">${doc.area}</div>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg">
+                            <i class="fa-solid fa-gift"></i> ${sch.name}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 text-right font-bold text-slate-900">${formatINR(sch.target)}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-600 max-w-xs">${sch.details}</td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function onJoinDoctorChange() {
+            const docId = document.getElementById('join-doc-select').value;
+            const doc = doctors.find(d => d.id === docId);
+            if (doc && doc.schemeId) {
+                document.getElementById('join-sch-select').value = doc.schemeId;
+                onJoinSchemePreview();
+            }
+        }
+
+        function onJoinSchemePreview() {
+            const schId = document.getElementById('join-sch-select').value;
+            const sch = schemes.find(s => s.id === schId);
+            if (!sch) return;
+            document.getElementById('join-preview-target').textContent = formatINR(sch.target);
+            document.getElementById('join-preview-details').textContent = sch.details;
+        }
+
+        function handleJoinDoctorScheme(e) {
+            e.preventDefault();
+            const docId = document.getElementById('join-doc-select').value;
+            const schId = document.getElementById('join-sch-select').value;
+
+            const doc = doctors.find(d => d.id === docId);
+            const sch = schemes.find(s => s.id === schId);
+            if (!doc || !sch) return;
+
+            doc.schemeId = schId;
+            renderDrChosenSchemes();
+            showToast(`${doc.name} joined "${sch.name}" (Target: ${formatINR(sch.target)})!`);
+        }
+
+        // ==========================================
+        // MODULE 1: DASHBOARD (SALESPERSON-WISE TRACKER)
+        // ==========================================
+        function renderDashboard() {
+            const spFilter = document.getElementById('filter-salesperson');
+            const prevSp = spFilter.value;
+            spFilter.innerHTML =
+                `<option value="ALL">All Salespersons</option>` +
+                salespersons.map(sp => `<option value="${sp.id}">${sp.name}</option>`).join('');
+            if (prevSp && (prevSp === 'ALL' || salespersons.some(sp => sp.id === prevSp))) {
+                spFilter.value = prevSp;
+            }
+
+            const schFilter = document.getElementById('filter-scheme');
+            const prevSch = schFilter.value;
+            schFilter.innerHTML =
+                `<option value="ALL">All Schemes</option>` +
+                schemes.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            if (prevSch && (prevSch === 'ALL' || schemes.some(s => s.id === prevSch))) {
+                schFilter.value = prevSch;
+            }
+
+            const selectedSp = spFilter.value;
+            const selectedSch = schFilter.value;
+
+            const totalSalesAmount = doctors.reduce((sum, d) => sum + (Number(d.achieved) || 0), 0);
+            const achievedCount = doctors.filter(d => {
+                const sch = schemes.find(s => s.id === d.schemeId);
+                return sch && sch.target > 0 && d.achieved >= sch.target;
+            }).length;
+
+            document.getElementById('kpi-total-sales').textContent = formatINR(totalSalesAmount);
+            document.getElementById('kpi-total-doctors').textContent = doctors.length;
+            document.getElementById('kpi-active-schemes').textContent = schemes.length;
+            document.getElementById('kpi-achieved-count').textContent = `${achievedCount} / ${doctors.length}`;
+
+            const visibleSalespersons = selectedSp === 'ALL'
+                ? salespersons
+                : salespersons.filter(sp => sp.id === selectedSp);
+
+            const container = document.getElementById('dashboard-salesperson-groups');
+            let groupsHtml = '';
+
+            visibleSalespersons.forEach((sp, index) => {
+                const spDocs = doctors.filter(d => {
+                    const matchesSp = d.salespersonId === sp.id;
+                    const matchesSch = selectedSch === 'ALL' || d.schemeId === selectedSch;
+                    return matchesSp && matchesSch;
+                });
+
+                if (spDocs.length === 0) return;
+
+                const spAchieved = spDocs.reduce((sum, d) => sum + (Number(d.achieved) || 0), 0);
+                const spTarget = spDocs.reduce((sum, d) => {
+                    const sch = schemes.find(s => s.id === d.schemeId);
+                    return sum + (sch ? Number(sch.target) : 0);
+                }, 0);
+                const spPct = spTarget > 0 ? Math.min(100, Math.round((spAchieved / spTarget) * 100)) : 0;
+
+                const cardsHtml = spDocs.map(doc => {
+                    const sch = schemes.find(s => s.id === doc.schemeId) || {
+                        name: 'No Scheme Chosen',
+                        target: 100000,
+                        details: ''
+                    };
+                    const targetVal = Number(sch.target) || 1;
+                    const achievedVal = Number(doc.achieved) || 0;
+                    const rawPct = Math.round((achievedVal / targetVal) * 100);
+                    const barPct = Math.min(100, Math.max(0, rawPct));
+                    const isCompleted = achievedVal >= targetVal;
+
+                    const barColor = isCompleted
+                        ? 'bg-emerald-500'
+                        : barPct >= 50
+                            ? 'bg-teal-600'
+                            : 'bg-sky-500';
+
+                    const statusBadge = isCompleted
+                        ? `<span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-check mr-1"></i>Target Reached (${rawPct}%)</span>`
+                        : `<span class="text-[11px] font-semibold bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full">${rawPct}% Completed</span>`;
+
+                    return `
+                    <div class="p-4 rounded-xl border border-slate-200/90 bg-white hover:border-teal-300 transition-all space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h5 class="font-bold text-slate-900 text-sm">${doc.name}</h5>
+                                <p class="text-[11px] text-slate-500">${doc.clinic} • ${doc.area}</p>
+                            </div>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs bg-teal-50/70 text-teal-900 px-3 py-1.5 rounded-lg border border-teal-100">
+                            <span class="font-semibold truncate"><i class="fa-solid fa-gift text-teal-600 mr-1.5"></i>${sch.name}</span>
+                            <span class="font-bold shrink-0 ml-2">${formatINR(achievedVal)} / ${formatINR(targetVal)}</span>
+                        </div>
+
+                        <div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${barPct}%"></div>
+                            </div>
+                            <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1.5">
+                                <span>Achieved: <strong class="text-slate-800">${formatINR(achievedVal)}</strong></span>
+                                <span>${isCompleted ? 'Reward Unlocked!' : `Remaining: <strong class="text-slate-800">${formatINR(targetVal - achievedVal)}</strong>`}</span>
+                            </div>
+                        </div>
+                    </div>
+                    `;
+                }).join('');
+
+                groupsHtml += `
+                <div class="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/70">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-sky-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                                SP ${index + 1}
+                            </div>
+                            <div>
+                                <h4 class="text-sm sm:text-base font-bold text-slate-900">${sp.name} <span class="text-xs font-medium text-slate-500">(${sp.zone})</span></h4>
+                                <p class="text-xs text-slate-500">${spDocs.length} ${spDocs.length === 1 ? 'Doctor' : 'Doctors'} under scheme tracking</p>
+                            </div>
+                        </div>
+                        <div class="text-left sm:text-right">
+                            <div class="text-xs font-bold text-slate-900">${formatINR(spAchieved)} <span class="text-slate-400 font-normal">/ ${formatINR(spTarget)}</span></div>
+                            <div class="text-[11px] font-semibold text-teal-700">Group Progress: ${spPct}%</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${cardsHtml}
+                    </div>
+                </div>
+                `;
+            });
+
+            container.innerHTML = groupsHtml || `
+                <div class="p-8 text-center text-slate-400 text-sm">
+                    No doctor scheme records match the selected filters.
+                </div>`;
+        }
+
+        // ==========================================
+        // MODULE 5: SALES ENTRY & LIVE UPDATE
+        // ==========================================
+        function initSalesForm() {
+            const docSelect = document.getElementById('sale-doctor');
+            docSelect.innerHTML = doctors.map(d =>
+                `<option value="${d.id}">${d.name} (${d.area})</option>`
+            ).join('');
+
+            const medSelect = document.getElementById('sale-medicine');
+            medSelect.innerHTML = medicines.map(m =>
+                `<option value="${m.id}">${m.name} — ${m.pcs}</option>`
+            ).join('');
+
+            onSaleDoctorChange();
+            onSaleMedicineChange();
+            renderSalesTable();
+        }
+
+        function onSaleDoctorChange() {
+            const docId = document.getElementById('sale-doctor').value;
+            const doc = doctors.find(d => d.id === docId);
+            if (!doc) return;
+            const sch = schemes.find(s => s.id === doc.schemeId);
+            const sp = salespersons.find(s => s.id === doc.salespersonId);
+            const hint = document.getElementById('sale-doctor-scheme-hint');
+            if (sch) {
+                hint.innerHTML = `<i class="fa-solid fa-user-tie mr-1"></i> MR: <strong>${sp ? sp.name : 'Unassigned'}</strong> • <i class="fa-solid fa-gift mx-1"></i> ${sch.name} (${formatINR(doc.achieved)} / ${formatINR(sch.target)})`;
+            } else {
+                hint.textContent = sp ? `Managed by MR: ${sp.name}` : '';
+            }
+        }
+
+        function onSaleMedicineChange() {
+            const medId = document.getElementById('sale-medicine').value;
+            const med = medicines.find(m => m.id === medId);
+            if (!med) return;
+            document.getElementById('sale-mrp').value = med.mrp;
+            document.getElementById('sale-net').value = med.netRate;
+            document.getElementById('sale-medicine-pcs-hint').textContent = `Pack Size: ${med.pcs}`;
+            calculateSaleTotal();
+        }
+
+        function calculateSaleTotal() {
+            const qty = parseFloat(document.getElementById('sale-qty').value) || 0;
+            const net = parseFloat(document.getElementById('sale-net').value) || 0;
+            const total = qty * net;
+            document.getElementById('sale-total-display').textContent = formatINR(total);
+        }
+
+        function handleAddSale(e) {
+            e.preventDefault();
+            const docId = document.getElementById('sale-doctor').value;
+            const medId = document.getElementById('sale-medicine').value;
+            const qty = parseInt(document.getElementById('sale-qty').value, 10);
+            const mrp = parseFloat(document.getElementById('sale-mrp').value);
+            const netRate = parseFloat(document.getElementById('sale-net').value);
+            const remark = document.getElementById('sale-remark').value.trim() || '-';
+            const total = Math.round(qty * netRate);
+
+            const doc = doctors.find(d => d.id === docId);
+            if (!doc) return;
+
+            // Update Doctor's Achieved Amount dynamically!
+            doc.achieved += total;
+
+            // Add invoice to sales ledger
+            const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            const newSale = {
+                id: 'INV-' + (1001 + sales.length),
+                date: today,
+                doctorId: docId,
+                medicineId: medId,
+                qty,
+                mrp,
+                netRate,
+                remark,
+                total
+            };
+            sales.unshift(newSale);
+
+            // Reset remark & refresh UI
+            document.getElementById('sale-remark').value = '';
+            onSaleDoctorChange();
+            renderSalesTable();
+            renderDashboard();
+
+            showToast(`Sale of ${formatINR(total)} saved! ${doc.name}'s scheme progress updated.`);
+        }
+
+        function renderSalesTable() {
+            document.getElementById('sales-count-badge').textContent = `${sales.length} Invoices`;
+            document.getElementById('table-sales-body').innerHTML = sales.map(sale => {
+                const doc = doctors.find(d => d.id === sale.doctorId) || { name: 'Unknown Doctor' };
+                const med = medicines.find(m => m.id === sale.medicineId) || { name: 'Unknown Medicine' };
+                return `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-4">
+                        <div class="font-semibold text-slate-800 text-xs">${sale.id}</div>
+                        <div class="text-[11px] text-slate-400">${sale.date}</div>
+                    </td>
+                    <td class="py-3.5 px-4 font-semibold text-slate-900">${doc.name}</td>
+                    <td class="py-3.5 px-4 text-slate-700">${med.name}</td>
+                    <td class="py-3.5 px-4 text-center font-medium">${sale.qty}</td>
+                    <td class="py-3.5 px-4 text-right text-slate-400 text-xs">${formatINR(sale.mrp)}</td>
+                    <td class="py-3.5 px-4 text-right text-slate-700 font-medium">${formatINR(sale.netRate)}</td>
+                    <td class="py-3.5 px-4 text-xs text-slate-500 max-w-[160px] truncate">${sale.remark}</td>
+                    <td class="py-3.5 px-4 text-right font-bold text-teal-700">${formatINR(sale.total)}</td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // INITIALIZE APP ON LOAD
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDashboard();
+            renderAccounts();
+            renderMedicines();
+            renderDrChosenSchemes();
+            initSalesForm();
+        });
+    </script>
+</body>
+</html>

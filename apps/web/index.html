@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="bpa-light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d9488" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>Bardoli Pharma - Scheme &amp; Sales CRM</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!--
+      Set the theme before anything renders. Without this a dark-theme user gets a white
+      flash on every page load, because React has not run yet to apply their choice.
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('bpa-theme');
+          if (saved !== 'bpa-light' && saved !== 'bpa-dark') {
+            saved = window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'bpa-dark'
+              : 'bpa-light';
+          }
+          document.documentElement.setAttribute('data-theme', saved);
+        } catch (e) {
+          /* storage blocked - the markup's default stands */
+        }
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
