@@ -95,6 +95,33 @@ on it). Every version above was chosen against that ceiling:
 
 `npm audit` is at **0 vulnerabilities**. Keep it there — check it after adding a dependency.
 
+**`npm ci` on the server prints an EBADENGINE warning. It is expected — do not act on it.**
+Two packages in the tree declare `node: "^20.19.0 || ^22.13.0 || >=23.5.0"`, which 20.18.1
+does not satisfy:
+
+```
+@tailwindcss/oxide-wasm32-wasi      ^20.19.0 || ^22.13.0 || >=23.5.0
+@napi-rs/wasm-runtime               (bundled inside it)
+```
+
+It does not break the build, for three separate reasons, each checked in `package-lock.json`:
+
+1. `oxide-wasm32-wasi` is `"optional": true` — npm *skips* an optional dependency whose
+   engine, `os` or `cpu` does not match, which is what optional dependencies are for.
+2. It is only the **WASM fallback**. The server is Ubuntu x64/glibc, so Tailwind uses
+   `@tailwindcss/oxide-linux-x64-gnu` (`os: linux`, `cpu: x64`, `libc: glibc`), which is in
+   the lockfile and carries no engine restriction.
+3. `engine-strict` is `false` — no `.npmrc` in the repo or at user level sets it — so an
+   engine mismatch is a warning, never a failure.
+
+Both are also `"dev": true`, i.e. build-time only; nothing is loaded at runtime.
+
+Caveat worth keeping honest: this is **read off the lockfile, not proven by a build on
+20.18.1**. The release rehearsal ran on the dev machine's Node 24 because no version manager
+is installed here and installing one was out of scope. The reasoning is solid, but if the
+build ever does fail on the server at Tailwind, this is the first place to look — and the fix
+is to pin `@tailwindcss/oxide-linux-x64-gnu` explicitly, not to upgrade the server's node.
+
 **Install scripts are blocked on this machine.** `npm install` warns and skips them unless the
 package is listed in root `package.json` → `allowScripts`. Prisma (query engine) and esbuild
 (platform binary) genuinely need theirs. If an install warns about a pending script, decide
