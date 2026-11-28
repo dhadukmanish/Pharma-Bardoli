@@ -1,9 +1,11 @@
 import { type FormEvent, useState } from 'react';
-import { Pill } from 'lucide-react';
+
 import { ApiError } from '../lib/api-client';
 import { useAuth } from '../lib/auth-store';
 import { FormAlert, PasswordField, TextField } from '../components/FormField';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { BrandMark } from '../components/BrandMark';
+import { useBranding } from '../hooks/useBranding';
 
 export const LoginPage = () => {
   const signIn = useAuth((s) => s.signIn);
@@ -11,6 +13,7 @@ export const LoginPage = () => {
   // refresh token replayed. Worth saying, because otherwise being thrown out looks like a
   // bug in the panel.
   const notice = useAuth((s) => s.notice);
+  const branding = useBranding();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -49,12 +52,14 @@ export const LoginPage = () => {
       <div className="flex flex-1 items-start justify-center px-4 pb-16 sm:items-center sm:pb-24">
         <div className="w-full max-w-sm">
           <div className="mb-6 flex flex-col items-center gap-3 text-center">
-            <span className="grid size-14 place-items-center rounded-box bg-primary text-primary-content">
-              <Pill className="size-7" />
-            </span>
+            {/* The agency's own mark, from Settings. This endpoint is public precisely so
+                that it can be shown here, before anyone has signed in. */}
+            <BrandMark name={branding.data?.name} logoUrl={branding.data?.logoUrl} size="lg" />
             <div>
-              <h1 className="text-xl font-bold">Bardoli Pharma</h1>
-              <p className="text-sm opacity-60">Scheme &amp; Sales CRM</p>
+              <h1 className="text-xl font-bold">{branding.data?.name ?? 'Pharma CRM'}</h1>
+              <p className="text-sm opacity-60">
+                {branding.data?.location ?? 'Scheme & Sales CRM'}
+              </p>
             </div>
           </div>
 

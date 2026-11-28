@@ -25,11 +25,15 @@ import { APP_MODULES, initialsOf, visibleModules } from '@bpa/shared';
 import { useAuth } from '../lib/auth-store';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { ToastHost } from '../components/Toasts';
+import { BrandMark } from '../components/BrandMark';
+import { useBranding } from '../hooks/useBranding';
 import { AccountsPage } from '../pages/AccountsPage';
 import { MedicinesPage } from '../pages/MedicinesPage';
 import { DoctorSchemesPage } from '../pages/DoctorSchemesPage';
 import { SalesPage } from '../pages/SalesPage';
+import { SettingsPage } from '../pages/SettingsPage';
 import { DashboardPage } from '../pages/DashboardPage';
+import { TeamPage } from '../pages/TeamPage';
 
 const DRAWER_ID = 'bpa-drawer';
 
@@ -67,11 +71,14 @@ const SCREENS: Record<string, () => JSX.Element> = {
   medicines: MedicinesPage,
   'doctor-schemes': DoctorSchemesPage,
   sales: SalesPage,
+  settings: SettingsPage,
+  team: TeamPage,
 };
 
 export const AppShell = () => {
   const user = useAuth((s) => s.user);
   const signOut = useAuth((s) => s.signOut);
+  const branding = useBranding();
   if (!user) return null;
 
   const modules = visibleModules(user.permissions, user.isSuperAdmin);
@@ -175,13 +182,15 @@ export const AppShell = () => {
 
         <aside className="flex min-h-full w-64 flex-col border-r border-base-300 bg-base-100">
           <div className="flex items-center gap-3 border-b border-base-300 p-4">
-            <span className="grid size-10 shrink-0 place-items-center rounded-box bg-primary text-primary-content">
-              <Pill className="size-5" />
-            </span>
+            {/* Name and logo come from Settings - nothing about the brand is hardcoded. */}
+            <BrandMark name={branding.data?.name} logoUrl={branding.data?.logoUrl} />
             <div className="min-w-0">
-              {/* Phase 8 reads the name and logo from Settings instead of hardcoding them. */}
-              <h1 className="truncate text-sm font-bold leading-tight">Bardoli Pharma</h1>
-              <p className="text-xs opacity-60">Scheme &amp; Sales CRM</p>
+              <h1 className="truncate text-sm font-bold leading-tight">
+                {branding.data?.name ?? 'Loading…'}
+              </h1>
+              <p className="truncate text-xs opacity-60">
+                {branding.data?.location ?? 'Scheme & Sales CRM'}
+              </p>
             </div>
           </div>
 

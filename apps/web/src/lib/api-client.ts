@@ -102,6 +102,14 @@ const request = async <T>(path: string, init: RequestInit = {}): Promise<T> => {
 };
 
 export const api = {
+  /**
+   * The Authorization header on its own, for the one case that cannot go through
+   * `request()`: a multipart upload, where the browser has to set its own Content-Type
+   * with the boundary and so the body cannot be JSON.
+   */
+  authHeader: (): Record<string, string> =>
+    accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
+
   get: <T>(path: string) => request<T>(path),
   post: <T>(path: string, body?: unknown) =>
     request<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) }),

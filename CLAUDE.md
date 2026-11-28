@@ -411,6 +411,102 @@ large standalone number look gappy. `tabular-nums` is for columns that must line
 A **table view** sits behind a button on the dashboard, so no figure is ever bar-and-colour
 only. Keep it.
 
+## Settings, branding and WhatsApp — as built
+
+**Nothing about the brand is in the code.** `BrandMark` + `useBranding()` render the agency
+name, logo and location everywhere. `GET /settings/branding` is **public**, mounted outside
+`secure`, because the sign-in page shows them before anyone has signed in — it returns only
+name, logoUrl and city. *Do not add a field to it that you would not print on a poster.*
+
+Logos are written to `UPLOADS_DIR` (never the repo; `/var/lib/pharma/uploads` in production,
+so a release cannot delete one) under a **uuid filename** — an uploaded filename is
+attacker-controlled text and has no business becoming a path. The old file is deleted only
+after the new one is saved and pointed at. `/uploads` is served unauthenticated by
+`express.static`, which also refuses to escape its root (verified: `/uploads/../../package.json`
+→ 404).
+
+### The WhatsApp rules, all verified against the live gateway
+
+- The token is **sealed with AES-256-GCM** (`lib/secretBox.ts`, label `whatsapp-token`) and is
+  never in a response. Verified: the raw token appears 0 times in `GET /config` and is not
+  plain text in the `settings` row.
+- **A blank token on save means "keep the saved one."** The panel never had the real value to
+  send back, so its box is always empty — the placeholder shows the last four characters.
+- `summaryNumber` is the opposite: **empty clears it**, because switching a notification off
+  has to be possible from the form that switched it on.
+- Switching sending on without a token or a sending number is refused.
+- The audit trail records `tokenReplaced: true/false` and **never the token, not even sealed** —
+  that table is read by people and exported. Verified.
+- `SECRET_KEY` changing makes the saved token unreadable; the panel says so in as many words
+  (`tokenUnreadable`) instead of failing quietly.
+
+Nothing sends on the spot. A trigger writes to the `WhatsappMessage` outbox and the worker in
+`lib/whatsappWorker.ts` drains it every 20s, backing off 1 → 5 → 25 minutes and giving up after
+4 attempts. **That worker is why pm2 must stay at one instance in fork mode** — two processes
+would be two workers and every doctor would get the message twice.
+
+`dedupeKey` is what stops duplicates: `ACHIEVED:<joinId>` once ever, `PROGRESS:<joinId>:<date>`
+once a day. Verified — a second identical queue returns `alreadyQueued: true`.
+
+Checked against the real Mital Infosys gateway with a deliberately wrong token: it answered
+`"Wrong token."`, so the request shape is right and the retry path works.
+
+Two wording things that are easy to get wrong again:
+
+- `{reward}` is filled with the scheme's **`details`, which is a whole sentence**. It must sit
+  on a line of its own; inside another sentence it reads as "Your Achieve Rs 1,00,000 net
+  purchase and get a Goa trip. is confirmed."
+- Sending ACHIEVED to a doctor who has not reached their target is refused, with their actual
+  percentage in the message.
+
+**Chrome autofill:** the gateway token and sending-number fields carry `name="bpa-whatsapp-*"`
+and `autoComplete="new-password"` / `"off"`. Without them Chrome fills them with a saved login
+from another site — seen happening, and saving it would have replaced the gateway token with
+somebody's password. Keep those attributes on any credential-ish field that is not a login.
+
+## Users & Roles — the guards, and why each exists
+
+Every one of these is a refusal, and every one is there because the alternative is an agency
+locked out of its own panel or somebody quietly widening their own access. All verified.
+
+| Refused | Because |
+|---|---|
+| Deactivating yourself | You would lock yourself out of the panel you administer |
+| Deactivating the last super admin | The agency could never reach Settings again |
+| A non-super admin editing a super admin | Otherwise "admin" is a route to becoming one |
+| Granting `super_admin` | Not even offered — `/users/roles` hides it from non-supers. It is set once, by the seed |
+| Changing an existing account's email | The email *is* the login; moving it is an account takeover. Deactivate and create a new one |
+| Linking one salesperson to two accounts | Two logins scoped to one MR's doctors |
+| Removing Users & Roles from **your own** role | You could not put it back. Checked against `auth.roles`, so a super admin is unaffected |
+| Editing `super_admin`'s permissions | It bypasses every check; rows would be a second answer that drifts |
+| Renaming or removing a built-in role | The seed owns those four |
+| Removing a role somebody holds | Move them first |
+| An unknown permission key | Caller and server disagree about what exists; dropping it silently would grant less than the admin thinks |
+
+**Deactivating and resetting a password both bump `tokenVersion` and revoke every refresh
+token.** Verified: the victim's live access token went from 200 to **401 on the very next
+request**, not in fifteen minutes. An admin-set password always comes with
+`mustChangePassword`.
+
+**Accounts are deactivated, never deleted.** Every audit row and every `createdById` points at
+them.
+
+### The live-permission proof
+
+The single most important behaviour in the whole RBAC design, tested end to end
+(`scratchpad/rbac-live.cjs`): a manager held a live token and could `GET /medicines` (200).
+`medicines:view` was removed from the Manager role. **The same token, with no re-login and no
+`tokenVersion` bump, got 403 on its next request.** That is only true because `requireAuth`
+reloads permissions from the database every time — see Rule 2. Do not "optimise" it.
+
+### The matrix screen
+
+One role at a time, not every role against every permission. A 4 × 49 grid is 196 checkboxes
+with no way to tell which column you are in by the time you reach the bottom; picking the role
+first makes it one readable list grouped by module. Module and action names are humanised in
+`RolesPanel.tsx` (`doctor_schemes` → "Dr. Chosen Scheme") — extend those maps when the catalog
+grows. Super Admin shows an explanation rather than "0 permissions", which would look broken.
+
 ## Conventions
 
 - API success envelope `{ success: true, data }`; lists are `data: { items, pagination }`
@@ -470,8 +566,12 @@ only. Keep it.
    and an "N doctors have not joined a scheme" prompt. `GET /dashboard` reuses
    `salesTotalsFor` — verified the group totals add up to the KPI and that every doctor's
    figure matches the register. Seen in the browser in both themes.
-8. Settings: company profile, logo upload, WhatsApp port + templates
-9. Users & Roles + RBAC matrix
+8. ✅ Settings: company profile, logo upload, invoice numbering, and the WhatsApp module
+   ported from LiveConsole (sealed token, outbox, worker, templates, test send). The sidebar
+   and sign-in page now read the agency name and logo from the database — **Phase 3's last
+   hardcoded piece is gone.**
+9. ✅ Users & Roles: team list, create/edit, deactivate/reactivate, admin password reset,
+   lockout clear, salesperson linking, custom roles, and the permission matrix.
 10. WhatsApp triggers, Excel export, `deploy/`, go live
 
 ## Commands

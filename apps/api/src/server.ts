@@ -16,6 +16,9 @@ import {
 import { doctorSchemeRouter } from './modules/doctor-schemes/doctorSchemes.routes';
 import { salesRouter } from './modules/sales/sales.routes';
 import { dashboardRouter } from './modules/dashboard/dashboard.routes';
+import { publicSettingsRouter, settingsRouter } from './modules/settings/settings.routes';
+import { whatsappRouter } from './modules/whatsapp/whatsapp.routes';
+import { roleRouter, userRouter } from './modules/team/team.routes';
 
 export const createServer = () => {
   const app = express();
@@ -34,6 +37,29 @@ export const createServer = () => {
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true }));
   app.use(cookieParser());
+
+  /**
+   * Uploaded files - today just the logo.
+   *
+   * Served WITHOUT authentication, deliberately: the logo is on the login page, before
+   * anyone has signed in, and in production the WhatsApp gateway fetches media from this
+   * same path with no session of its own. `express.static` will not serve outside its
+   * root, so a `..` in the URL cannot reach the rest of the disk.
+   *
+   * nginx proxies /uploads/ to this app rather than serving the directory itself, so the
+   * two cannot disagree about where the files are.
+   */
+  app.use(
+    '/uploads',
+    express.static(env.UPLOADS_DIR, {
+      index: false,
+      dotfiles: 'deny',
+      maxAge: isProd ? '7d' : 0,
+      // A logo that changes keeps its URL only until the next upload, which gets a new
+      // uuid - so a long cache is safe and a stale logo is not possible.
+      fallthrough: false,
+    }),
+  );
 
   const api = express.Router();
 
@@ -62,6 +88,10 @@ export const createServer = () => {
   // deliberately NOT behind the password gate below - it is the way through it.
   api.use('/auth', authRouter);
 
+  // Public, deliberately: the sign-in page needs the agency name and logo before anyone
+  // has signed in. See the note on the router for what may and may not go in it.
+  api.use('/settings', publicSettingsRouter);
+
   /**
    * Everything else hangs off here, and that is the point: `requireAuth` and
    * `blockUntilPasswordChanged` are applied once, to the parent, so a feature router
@@ -82,10 +112,10 @@ export const createServer = () => {
   secure.use('/doctor-schemes', doctorSchemeRouter);
   secure.use('/sales', salesRouter);
   secure.use('/dashboard', dashboardRouter);
-
-  // Feature routers are mounted here as the phases land:
-  //   secure.use('/settings', ...)            phase 8
-  //   secure.use('/whatsapp', ...)            phase 8
+  secure.use('/settings', settingsRouter);
+  secure.use('/whatsapp', whatsappRouter);
+  secure.use('/users', userRouter);
+  secure.use('/roles', roleRouter);
 
   api.use(secure);
 
