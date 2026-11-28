@@ -107,9 +107,24 @@ if ss -tln 2>/dev/null | grep -q ":${APP_PORT} "; then
 fi
 ok "port ${APP_PORT} is free"
 
-# ------------------------------------------------------------------------- the deploy key
-say "deploy key"
+# ------------------------------------------------------------------ reaching the repository
+say "repository access"
 
+# ASK FIRST, GENERATE SECOND. This box already has a `Host github.com` block in
+# /root/.ssh/config pointing at a key, and on this server that key can already read this
+# repository. Making a deploy key anyway would mean a key nobody needs, plus a trip to the
+# GitHub UI to register it - a manual step for no gain. So: try as the box is configured,
+# and only fall back to a key of our own if that does not work.
+if GIT_TERMINAL_PROMPT=0 git ls-remote "$REPO" >/dev/null 2>&1; then
+  ok "this box already reaches the repository with its own github.com key"
+  ok "no deploy key needed, and nothing to add in GitHub"
+  # Deliberately left unset, so git uses /root/.ssh/config exactly as the box has it.
+  NEED_OWN_KEY=no
+else
+  NEED_OWN_KEY=yes
+fi
+
+if [ "$NEED_OWN_KEY" = yes ]; then
 if [ ! -f "$DEPLOY_KEY" ]; then
   mkdir -p /root/.ssh && chmod 700 /root/.ssh
   ssh-keygen -q -t ed25519 -C 'pharma deploy' -f "$DEPLOY_KEY" -N ''
@@ -142,6 +157,7 @@ WHERE
   pause_for_human "Add that key, then run this script again. It will carry on from here."
 fi
 ok "the key can read the repository"
+fi   # NEED_OWN_KEY
 
 # ----------------------------------------------------------------------------- the clone
 say "code"
