@@ -1,0 +1,16 @@
+# Normalise text in the repository to LF, and let git decide what a working copy gets.
+* text=auto
+
+# NOT negotiable. These are run with bash ON THE LINUX SERVER. This machine has
+# core.autocrlf=true, so without this line a commit made from a CRLF working copy would put
+# \r at the end of every line, and the server would answer:
+#
+#     provision.sh: line 2: $'\r': command not found
+#
+# which reads like a corrupt file rather than a line-ending problem. eol=lf forces LF in the
+# working copy here as well, so what is tested is what is deployed.
+*.sh text eol=lf
+
+# nginx and pm2 read these on the server too.
+*.conf text eol=lf
+*.cjs text eol=lf

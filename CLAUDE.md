@@ -225,16 +225,26 @@ nginx site                   /etc/nginx/sites-available/pharma.pratishthabridal.
 `APP_PORT` in `deploy/provision.sh` and the `proxy_pass` lines in the nginx conf. Change one
 and not the other and the panel loads while every request 502s.
 
-### Two things to settle before the first deploy
+### Before the first deploy — one measured, one for the client, one for later
 
-1. **Is `pharma.pratishthabridal.in` Cloudflare-proxied (orange cloud)?** The zone is on
-   Cloudflare and its neighbours are proxied. Proxied → `TRUST_PROXY=2` (visitor → Cloudflare
-   → nginx → app). DNS-only → `1`. **Getting this wrong fails silently**: `req.ip` becomes
-   Cloudflare's for every visitor, so the login lockout treats the whole internet as one user
-   and every audit row carries the same address. It also decides whether `certbot --nginx`
-   needs the proxy switched off for ten minutes, or a Cloudflare Origin Certificate instead.
-   Set SSL/TLS to **Full (strict)** once a real certificate is on the origin.
-2. **The dev machine runs PostgreSQL 18, the server 16.** A plain `pg_dump` from 18 will not
+1. **`pharma.pratishthabridal.in` IS Cloudflare-proxied — verified 2026-11-28, from outside,
+   so `TRUST_PROXY=2` is correct and `provision.sh` needs no edit.** The name answers on
+   Cloudflare's own addresses (104.21.74.13, 172.67.152.175) and not on `213.210.37.67`; the
+   zone is on `imani`/`bryce.ns.cloudflare.com`. `curl -H 'Host: pharma.pratishthabridal.in'
+   http://213.210.37.67/` returns `404 / nginx 1.24.0 (Ubuntu)` — which also proves the
+   origin is reachable and that the 404 is just nginx falling through to `default` because
+   this vhost does not exist yet. Through Cloudflare the domain returns that *same* 404, so
+   the origin IP behind the proxy is right (a wrong one would be a 522).
+   Because it is proxied: `certbot --nginx` validates over HTTP through Cloudflare and
+   usually works — if it fails, grey-cloud the record for ten minutes or use a Cloudflare
+   Origin Certificate. Set SSL/TLS to **Full (strict)** once a real certificate is on the
+   origin; never *Flexible*. Had it been DNS-only, `TRUST_PROXY` would be `1` — getting that
+   number wrong fails silently: `req.ip` becomes the proxy's for every visitor, the login
+   lockout treats the whole internet as one user, and every audit row carries one address.
+2. **Port 4400 is still unverified** and only the client can check it — it binds to
+   `127.0.0.1`, so it is invisible from outside the box. `ss -tlnp | grep ':4400 '` must come
+   back empty. `provision.sh` checks it too and stops if something holds it.
+3. **The dev machine runs PostgreSQL 18, the server 16.** A plain `pg_dump` from 18 will not
    load into 16. If data ever has to move, take it as `--data-only --column-inserts` and
    delete the `SET transaction_timeout` line (a PG 17+ parameter; inside a single transaction
    it throws the whole import away). Exclude `_prisma_migrations`, `refresh_tokens`,
@@ -656,7 +666,7 @@ DATABASE_URL="postgresql://postgres:postgres@localhost:5432/bardoli_pharma?schem
 
 Note the mismatch that matters at deploy time: **dev is PG 18, the server is PG 16.** Prisma
 migrations bridge it fine (`migrate deploy` builds the schema on the server), but a plain
-`pg_dump` does not — see "Two things to settle before the first deploy" above.
+`pg_dump` does not — see "Before the first deploy" above.
 
 Other databases on this machine belong to the client's other projects
 (`shreehari_solar_erp`, `led_rental`, `ckfast`, `nodedr_restaurant`, `pratishtha_dev`,

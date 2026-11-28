@@ -53,21 +53,37 @@ typing them yourself.
 
 `pharma.pratishthabridal.in` must be an **A record to `213.210.37.67`**.
 
-```bash
-nslookup pharma.pratishthabridal.in
+**This was checked from outside on 2026-11-28 and it is already set up correctly** — you do
+not have to look anything up in Cloudflare for this step:
+
+```
+pharma.pratishthabridal.in -> 104.21.74.13, 172.67.152.175   (Cloudflare)
+pratishthabridal.in NS     -> imani.ns.cloudflare.com, bryce.ns.cloudflare.com
+curl -H 'Host: pharma.pratishthabridal.in' http://213.210.37.67/
+   -> HTTP/1.1 404 Not Found, Server: nginx/1.24.0 (Ubuntu)
 ```
 
-**Then check one thing in the Cloudflare DNS panel: is the record proxied (the orange
-cloud) or DNS only (grey)?** It decides three settings, two of which fail *silently*:
+Three things that confirms, all of which were open questions until now:
+
+1. **The record is PROXIED (orange cloud)** — it answers on Cloudflare's own addresses, not
+   on `213.210.37.67`. So `TRUST_PROXY=2` is correct and `provision.sh` needs no edit.
+2. **Cloudflare reaches the origin.** Through Cloudflare the domain returns the *same* 404 as
+   the origin does directly. A wrong or missing origin IP would be a 522, not a 404.
+3. **The 404 is the expected answer, not a fault.** nginx has no vhost for this host yet, so
+   it falls through to `default`. Step 5 is what makes it serve the panel.
+
+That leaves two Cloudflare settings, both of which matter *because* it is proxied:
 
 | | |
 |---|---|
-| **`TRUST_PROXY`** | Proxied means visitor → Cloudflare → nginx → app, which is **two** proxies, so `TRUST_PROXY=2`. DNS only is **1**. At the wrong number `req.ip` is the proxy's for every visitor: the login lockout counts the whole internet as one user, and every audit row carries the same address. Nothing looks broken. |
-| **The certificate** | `certbot --nginx` proves the domain over HTTP, through Cloudflare. It usually works; if it fails, set the record to **DNS only** for ten minutes, run certbot, then switch the proxy back on. The alternative is a Cloudflare **Origin Certificate**, which never needs renewing and suits a site that is always proxied. |
+| **The certificate** | `certbot --nginx` proves the domain over HTTP, through Cloudflare. It usually works; if it fails, set the record to **DNS only** for ten minutes, run certbot, then switch the proxy back on. The alternative is a Cloudflare **Origin Certificate**, which never needs renewing and suits a site that is always proxied — which this one is. |
 | **SSL/TLS mode** | **Full (strict)** once step 6 has put a real certificate on the origin. On *Flexible*, Cloudflare talks plain HTTP to this server, which is both insecure and a way to end up debugging a login that will not stick. |
 
-`provision.sh` writes `TRUST_PROXY=2`. **If the record is DNS only, change it to 1** at the
-top of that script before running it, or in `/etc/pharma/api.env` afterwards.
+For the record, so nobody has to re-derive it if the DNS ever changes: proxied means
+visitor → Cloudflare → nginx → app, which is **two** proxies, hence `TRUST_PROXY=2`. If the
+record is ever switched to DNS only, that becomes **1**. At the wrong number `req.ip` is the
+proxy's for every visitor — the login lockout counts the whole internet as one user, and
+every audit row carries the same address. Nothing looks broken.
 
 And one that only shows up later: **the WhatsApp gateway downloads the agency logo from
 this domain**, so it comes through Cloudflare like any other visitor. Bot Fight Mode or

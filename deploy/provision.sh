@@ -59,7 +59,11 @@ DOMAIN=pharma.pratishthabridal.in
 # nginx -> this app is two proxies. 1 when it is DNS-only. Getting this wrong fails
 # SILENTLY - req.ip becomes the proxy's for every visitor, so the login lockout counts the
 # whole internet as one user and every audit row carries the same address.
-#   Check first:  the Cloudflare DNS panel for pharma.pratishthabridal.in
+#
+# VERIFIED 2026-11-28, so 2 is right and this needs no edit: the name answers on
+# Cloudflare's addresses (104.21.74.13, 172.67.152.175) rather than on 213.210.37.67, and
+# the zone is on imani/bryce.ns.cloudflare.com. It is proxied. Re-check only if the orange
+# cloud is ever switched off, in which case this becomes 1.
 TRUST_PROXY=2
 
 say() { printf '\n\033[1m== %s\033[0m\n' "$*"; }
