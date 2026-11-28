@@ -49,6 +49,48 @@ typing them yourself.
 
 ---
 
+## The short way: one command
+
+Steps 1 to 7 below are the explanation. If you just want it live, `go-live.sh` does all of
+them in order, and **it is safe to run again** — every step checks whether it is already
+done and skips it. If it stops, fix what it says and run it again; it carries on from where
+it got to rather than starting over.
+
+```bash
+ssh root@213.210.37.67
+
+# first run: generates a deploy key, prints it, and stops
+git clone git@github.com:dhadukmanish/Pharma-Bardoli.git /srv/pharma/app 2>/dev/null \
+  || curl -fsSL -o /tmp/go-live.sh \
+     https://raw.githubusercontent.com/dhadukmanish/Pharma-Bardoli/main/deploy/go-live.sh
+
+bash /srv/pharma/app/deploy/go-live.sh      # or: bash /tmp/go-live.sh
+```
+
+It stops **once**, on purpose, to show you a deploy key to paste into GitHub — that is the
+only part no script can do. Run it again afterwards and it finishes the job.
+
+Add `--tls` when you want the certificate as well: `bash …/go-live.sh --tls`.
+
+### What it does that the manual steps do not
+
+Three of the steps below fail *silently* or fail in a way that points at the wrong thing.
+`go-live.sh` closes all three:
+
+| | |
+|---|---|
+| **It refuses to start if `nginx -t` is already failing** | before it has changed anything. Otherwise the next failure looks like our vhost's fault and the real cause gets harder to find. |
+| **It rolls its own vhost back out** if nginx stops passing after adding it | and only then gives up — so a mistake in our config cannot leave twenty other sites one reload away from going down. It never reloads nginx unless `nginx -t` passes, and never `restart`s it. |
+| **It blanks `SEED_ADMIN_PASSWORD` itself** once the admin account exists | so the password does not sit in a file forever because somebody forgot step 3. It asks for the password on the terminal, never as an argument — an argument would be in the shell history and in `ps` output while it ran. |
+
+It also ends by checking the two things that actually tell you it worked: `/api/v1/health`
+**through nginx with the real hostname** (which catches a vhost that loads the panel but
+sends `/api/` to the wrong place), and that `/` serves the panel.
+
+It installs nothing, upgrades nothing, and touches no other site's config.
+
+---
+
 ## 1. Point the name at the box
 
 `pharma.pratishthabridal.in` must be an **A record to `213.210.37.67`**.

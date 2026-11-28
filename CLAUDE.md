@@ -540,9 +540,32 @@ header, which a link cannot carry. It fetches, blobs, and revokes the object URL
 
 ### deploy/ — mirrors LiveConsole's, which is proven on that box
 
-`provision.sh` (once) · `release.sh` (every release) · `ecosystem.config.cjs` · 
-`nginx-pharma.conf` · `README.md`. **Claude has no SSH to that box and must not be given
-any** — the README is written for the client to follow in their own terminal.
+`go-live.sh` (the one-command path) · `provision.sh` (once) · `release.sh` (every release) ·
+`ecosystem.config.cjs` · `nginx-pharma.conf` · `README.md`. **Claude has no SSH to that box
+and must not be given any** — and the Hostinger connectors in the session do not reach it
+either (they cover shared hosting, DNS, domains and billing; there is no VPS server, so
+there is no tool path to `213.210.37.67` at all). The README is written for the client to
+follow in their own terminal.
+
+Because the deploy is theirs to run, **`go-live.sh` is where effort belongs**: it wraps
+README steps 2–7, is re-entrant (every step detects whether it is already done), and stops
+exactly once — for the GitHub deploy key, the only part no script can do. Three things it
+does that the manual steps cannot, each because the manual version fails silently or blames
+the wrong thing:
+
+- **It refuses to start when `nginx -t` is already failing**, before changing anything, so a
+  pre-existing break is never mistaken for our vhost.
+- **It rolls its own vhost back out** if nginx stops passing after adding it, re-tests, and
+  only then gives up — twenty other sites are one reload away. It never reloads unless
+  `nginx -t` passes and never `restart`s.
+- **It blanks `SEED_ADMIN_PASSWORD` itself** once the admin exists, and reads the password
+  from `/dev/tty` rather than an argument (an argument is in the shell history and in `ps`).
+
+Verified by test, not by reading: the three nginx cases against a stubbed `nginx` (already
+broken → refuses; ours breaks → rolls back and nginx passes again, never reloaded; ours fine
+→ passes); a password containing ``/ & \ $ ` " ' #`` round-tripping into the env file exactly,
+with the other lines kept; blank-vs-set detection; and `probe()` returning exactly `000`/`404`
+(it carries no `-f`, because `curl -f … || echo 000` prints the string `404000` on a 404).
 
 Port **4400**, written in exactly two places that must agree: `APP_PORT` in `provision.sh`
 and the `proxy_pass` lines in the nginx conf. Change one and the panel loads while every
